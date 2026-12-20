@@ -256,6 +256,7 @@
       display: flex;
       gap: 6px;
       margin: 8px 0;
+      flex-wrap: wrap;
     }
     .dk-keys button {
       font-weight: 700;
@@ -461,10 +462,15 @@
       </div>
       <div class="field">
         <label for="modelSelect">Модель</label>
-        <select id="modelSelect">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (быстрая, бесплатный тир)</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-        </select>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="modelSelect" list="modelsList" placeholder="например: gemini-flash-latest" />
+          <datalist id="modelsList">
+            <option value="gemini-flash-latest"></option>
+            <option value="gemini-pro-latest"></option>
+          </datalist>
+          <button type="button" id="loadModelsBtn" title="Подгрузить доступные модели">↻</button>
+        </div>
+        <small id="modelsStatus" style="color:var(--muted); font-size:0.78rem;"></small>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px;">
         <a class="link-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">↗ Получить ключ</a>
@@ -560,6 +566,7 @@
     const STORAGE_KEY = "dansk_lab_cards_v2";
     const AI_KEY_STORAGE = "dansk_lab_gemini_key";
     const AI_MODEL_STORAGE = "dansk_lab_gemini_model";
+    const DEFAULT_MODEL = "gemini-flash-latest";
     const THEME_KEY = "dansk_lab_theme";
 
     let cards = loadCards();
@@ -625,7 +632,8 @@
     const settingsModal = document.getElementById("settingsModal");
     document.getElementById("settingsBtn").addEventListener("click", () => {
       document.getElementById("apiKeyInput").value = localStorage.getItem(AI_KEY_STORAGE) || "";
-      document.getElementById("modelSelect").value = localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash";
+      document.getElementById("modelSelect").value = localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_MODEL;
+      document.getElementById("modelsStatus").textContent = "";
       settingsModal.classList.add("open");
     });
     document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
@@ -634,18 +642,45 @@
     });
     document.getElementById("saveSettingsBtn").addEventListener("click", () => {
       localStorage.setItem(AI_KEY_STORAGE, document.getElementById("apiKeyInput").value.trim());
-      localStorage.setItem(AI_MODEL_STORAGE, document.getElementById("modelSelect").value);
+      const modelVal = document.getElementById("modelSelect").value.trim() || DEFAULT_MODEL;
+      localStorage.setItem(AI_MODEL_STORAGE, modelVal);
       settingsModal.classList.remove("open");
+    });
+    document.getElementById("loadModelsBtn").addEventListener("click", async () => {
+      const key = document.getElementById("apiKeyInput").value.trim() || localStorage.getItem(AI_KEY_STORAGE) || "";
+      const status = document.getElementById("modelsStatus");
+      if (!key) {
+        status.textContent = "Сначала вставь API-ключ.";
+        return;
+      }
+      status.textContent = "Загружаю список...";
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+        const names = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+          .map(m => m.name.replace("models/", ""));
+        const dl = document.getElementById("modelsList");
+        dl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+        const preferred = names.find(n => n.includes("flash") && !n.includes("image") && !n.includes("audio")) || names[0] || "";
+        if (preferred) document.getElementById("modelSelect").value = preferred;
+        status.textContent = `Найдено моделей: ${names.length}. Выбрана: ${preferred}`;
+      } catch (e) {
+        status.textContent = "Ошибка загрузки: " + e.message;
+      }
     });
 
     async function callGemini(prompt) {
       const key = localStorage.getItem(AI_KEY_STORAGE) || "";
-      const model = localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash";
+      const model = (localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_MODEL).replace(/^models\//, "");
       if (!key) {
         settingsModal.classList.add("open");
         throw new Error("Сначала добавь Gemini API-ключ в настройках (⚙️).");
       }
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -655,7 +690,7 @@
       });
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error("Ошибка Gemini API: " + res.status + " " + errText.slice(0, 140));
+        throw new Error("Ошибка Gemini API: " + res.status + " " + errText.slice(0, 180));
       }
       const data = await res.json();
       return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
@@ -702,8 +737,7 @@
           ? `<button class="btn-primary" id="showAnsBtn" style="width:100%;">Показать перевод</button>`
           : `
             <div class="answer-box">
-              <div class="translation">${escapeHtml(c.ru)}</div>
-              ${c.example ? `<div class="example"><strong>Пример:</strong> ${escapeHtml(c.example)}</div>` : ""}
+              <div class="translation">${escapeHtml(c.ru)}</div>${c.example ? `<div class="example"><strong>Пример:</strong> ${escapeHtml(c.example)}</div>` : ""}
               ${c.sound ? `<div class="word-sub" style="margin-top:8px; margin-bottom:0;"><strong>На слух:</strong> ${escapeHtml(c.sound)}</div>` : ""}
               <div class="rating-row">
                 <button class="rate-bad" data-rate="-1">Не знал</button>
@@ -804,169 +838,3 @@
           writeAiText = await callGemini(
             `Я учу датский. Задание: перевести "${c.ru}". ` +
             `Мой ответ: "${val}". Эталон: "${c.da}". ` +
-            `Коротко по-русски разбери, есть ли ошибка, и можно ли сказать естественнее в разговорной речи.`
-          );
-        } catch (err) {
-          writeAiText = err.message;
-        }
-        renderWrite();
-      };
-
-      document.getElementById("nextWriteBtn").onclick = () => {
-        writeIndex = (writeIndex + 1) % cards.length;
-        writeFeedback = null;
-        writeAiText = "";
-        renderWrite();
-      };
-    }
-
-    // Вкладка: СЛОВАРЬ
-    function renderVocab() {
-      document.getElementById("vocabCount").textContent = cards.length;
-      const list = document.getElementById("vocabList");
-      list.innerHTML = cards.map(c => `
-        <div class="list-item">
-          <div>
-            <strong>${escapeHtml(c.da)}</strong> — ${escapeHtml(c.ru)}
-            <div style="font-size:0.82rem; color:var(--muted);">
-              ${escapeHtml(c.forms || "")} ${c.tag ? "· #" + escapeHtml(c.tag) : ""}
-            </div>
-          </div>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            <a class="link-btn" style="padding:4px 8px;" href="${ordnetUrl(c.da)}" target="_blank" rel="noopener">↗</a>
-            <button style="padding:4px 8px;" data-del="${escapeHtml(c.id)}" title="Удалить">🗑</button>
-          </div>
-        </div>
-      `).join("");
-
-      list.querySelectorAll("[data-del]").forEach(btn => {
-        btn.onclick = () => {
-          cards = cards.filter(c => c.id !== btn.dataset.del);
-          saveCards();
-          renderVocab();
-        };
-      });
-    }
-
-    // Обновление ссылки Ordnet в форме
-    document.getElementById("inDa").addEventListener("input", (e) => {
-      document.getElementById("formOrdnetLink").href = ordnetUrl(e.target.value);
-    });
-
-    // Кнопки вставки æ ø å
-    function bindDkInserts() {
-      document.querySelectorAll("[data-insert]").forEach(btn => {
-        btn.onclick = () => {
-          const input = document.getElementById(btn.dataset.insert);
-          if (!input) return;
-          const start = input.selectionStart ?? input.value.length;
-          const end = input.selectionEnd ?? input.value.length;
-          const ch = btn.dataset.char;
-          input.value = input.value.slice(0, start) + ch + input.value.slice(end);
-          input.focus();
-          input.setSelectionRange(start + ch.length, start + ch.length);
-          input.dispatchEvent(new Event("input"));
-        };
-      });
-    }
-    bindDkInserts();
-
-    // Автозаполнение с ИИ
-    document.getElementById("aiFillBtn").addEventListener("click", async (e) => {
-      const word = document.getElementById("inDa").value.trim();
-      const status = document.getElementById("addStatus");
-      if (!word) {
-        status.innerHTML = `<div class="status err">Сначала введи датское или русское слово в поле выше.</div>`;
-        return;
-      }
-      e.target.disabled = true;
-      e.target.textContent = "⏳ Заполняю...";
-      status.innerHTML = "";
-      try {
-        const text = await callGemini(
-          `Ты словарь датского языка (в стиле Ordnet/DDO). Для слова или фразы "${word}" верни СТРОГО JSON без markdown-блоков:\n` +
-          `{"da":"датский вариант с en/et если существительное","ru":"краткий русский перевод","forms":"формы: en/et, мн.ч. или формы глагола","example":"короткий живой пример на датском","sound":"краткая пометка как звучит в быстрой речи","tag":"разговор|работа|экзамен|база"}`
-        );
-        const jsonStr = text.replace(/```json|```/g, "").trim();
-        const obj = JSON.parse(jsonStr);
-        if (obj.da) document.getElementById("inDa").value = obj.da;
-        if (obj.ru) document.getElementById("inRu").value = obj.ru;
-        if (obj.forms) document.getElementById("inForms").value = obj.forms;
-        if (obj.example) document.getElementById("inExample").value = obj.example;
-        if (obj.sound) document.getElementById("inSound").value = obj.sound;
-        if (obj.tag) document.getElementById("inTag").value = obj.tag;
-        document.getElementById("formOrdnetLink").href = ordnetUrl(obj.da || word);
-        status.innerHTML = `<div class="status ok">Заполнено! Проверь и нажми «Добавить в словарь».</div>`;
-      } catch (err) {
-        status.innerHTML = `<div class="status err">${escapeHtml(err.message)}</div>`;
-      } finally {
-        e.target.disabled = false;
-        e.target.textContent = "✨ Заполнить с ИИ";
-      }
-    });
-
-    // Добавить слово
-    document.getElementById("addBtn").addEventListener("click", () => {
-      const da = document.getElementById("inDa").value.trim();
-      const ru = document.getElementById("inRu").value.trim();
-      const status = document.getElementById("addStatus");
-      if (!da || !ru) {
-        status.innerHTML = `<div class="status err">Нужно заполнить хотя бы «Датский» и «Перевод».</div>`;
-        return;
-      }
-      cards.unshift({
-        id: String(Date.now()),
-        da,
-        ru,
-        tag: document.getElementById("inTag").value.trim() || "разговор",
-        forms: document.getElementById("inForms").value.trim(),
-        example: document.getElementById("inExample").value.trim(),
-        sound: document.getElementById("inSound").value.trim(),
-        score: 0
-      });
-      saveCards();
-      ["inDa", "inRu", "inTag", "inForms", "inExample", "inSound"].forEach(id => {
-        document.getElementById(id).value = "";
-      });
-      status.innerHTML = `<div class="status ok">Добавлено в словарь!</div>`;
-      renderVocab();
-    });
-
-    // Экспорт / Импорт JSON
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(cards, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "dansk-lab-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("importBtn").addEventListener("click", () => {
-      document.getElementById("importFile").click();
-    });
-
-    document.getElementById("importFile").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const data = JSON.parse(text);
-        if (!Array.isArray(data)) throw new Error("Неверный формат файла");
-        cards = data;
-        saveCards();
-        renderVocab();
-        document.getElementById("addStatus").innerHTML = `<div class="status ok">Импортировано карточек: ${cards.length}</div>`;
-      } catch (err) {
-        document.getElementById("addStatus").innerHTML = `<div class="status err">Ошибка импорта: ${escapeHtml(err.message)}</div>`;
-      }
-      e.target.value = "";
-    });
-
-    // Старт
-    renderStudy();
-    renderVocab();
-  </script>
-</body>
-</html>
