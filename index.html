@@ -1,192 +1,246 @@
 with open("index.html", "r", encoding="utf-8") as f:
     src = f.read()
 
-# 1. Version label
-src = src.replace("Dansk Lab v3.2", "Dansk Lab v3.3")
+# 1. Update version label
+src = src.replace("Dansk Lab v3.3", "Dansk Lab v3.4")
 
-# 2. Voice setting inside settings modal
-voice_modal_old = """      <div class="field">
-        <label for="modelSelect">Основная модель</label>"""
-voice_modal_new = """      <div class="field">
-        <label for="voiceSelect">Голос озвучки (da-DK)</label>
-        <div style="display:flex; gap:6px;">
-          <select id="voiceSelect"></select>
-          <button type="button" id="testVoiceBtn" title="Проверить голос">▶ Тест</button>
-        </div>
-        <small id="voiceStatus" style="color:var(--muted); font-size:0.78rem;"></small>
-      </div>
-      <div class="field">
-        <label for="modelSelect">Основная модель</label>"""
-assert voice_modal_old in src, "voice_modal_old not found"
-src = src.replace(voice_modal_old, voice_modal_new, 1)
-
-# 3. Storage key & voice helpers
-storage_old = '    const THEME_KEY = "dansk_lab_theme";'
-storage_new = '    const THEME_KEY = "dansk_lab_theme";\n    const VOICE_KEY = "dansk_lab_da_voice";'
-assert storage_old in src, "storage_old not found"
-src = src.replace(storage_old, storage_new, 1)
-
-speak_old = """    function speak(text, rate = 1) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "da-DK";
-      u.rate = rate;
-      const voices = window.speechSynthesis.getVoices();
-      const daVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("da"));
-      if (daVoice) u.voice = daVoice;
-      window.speechSynthesis.speak(u);
+# 2. Add rule notes styles
+style_old = """    .ai-box {
+      margin-top: 12px;
+      background: var(--ai-soft);
+      border: 1px solid color-mix(in srgb, var(--ai) 25%, transparent);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
     }"""
 
-speak_new = """    function getDanishVoices() {
-      if (!("speechSynthesis" in window)) return [];
-      const all = window.speechSynthesis.getVoices() || [];
-      const da = all.filter(v => v.lang && v.lang.toLowerCase().startsWith("da"));
-      return da.length ? da : all;
+style_new = """    .ai-box {
+      margin-top: 12px;
+      background: var(--ai-soft);
+      border: 1px solid color-mix(in srgb, var(--ai) 25%, transparent);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
     }
 
-    function pickDanishVoice() {
-      const voices = getDanishVoices();
-      if (!voices.length) return null;
-      const saved = localStorage.getItem(VOICE_KEY) || "";
-      if (saved) {
-        const match = voices.find(v => v.voiceURI === saved || v.name === saved);
-        if (match) return match;
-      }
-      return (
-        voices.find(v => /da-DK/i.test(v.lang) && /natural|online|enhanced|premium|neural/i.test(v.name)) ||
-        voices.find(v => /da-DK/i.test(v.lang)) ||
-        voices[0]
-      );
+    .rule-note {
+      margin-top: 10px;
     }
-
-    function populateVoiceSelect() {
-      const sel = document.getElementById("voiceSelect");
-      const status = document.getElementById("voiceStatus");
-      if (!sel) return;
-      const voices = getDanishVoices();
-      const saved = localStorage.getItem(VOICE_KEY) || "";
-      const chosen = pickDanishVoice();
-
-      if (!voices.length) {
-        sel.innerHTML = `<option value="">Системные голоса не найдены</option>`;
-        if (status) status.textContent = "Браузер не вернул голоса speechSynthesis.";
-        return;
-      }
-
-      sel.innerHTML = voices.map(v => {
-        const isDa = v.lang && v.lang.toLowerCase().startsWith("da");
-        const label = `${v.name} (${v.lang || "?"})${isDa ? "" : " · fallback"}`;
-        return `<option value="${escapeHtml(v.voiceURI || v.name)}">${escapeHtml(label)}</option>`;
-      }).join("");
-
-      if (chosen) {
-        sel.value = chosen.voiceURI || chosen.name;
-      } else if (saved) {
-        sel.value = saved;
-      }
-
-      const hasDa = voices.some(v => v.lang && v.lang.toLowerCase().startsWith("da"));
-      if (status) {
-        status.textContent = hasDa
-          ? `Найдено голосов da-DK: ${voices.filter(v => (v.lang || "").toLowerCase().startsWith("da")).length}`
-          : "Датских голосов в ОС нет — используется запасной голос браузера.";
-      }
+    .rule-note textarea {
+      min-height: 68px;
+      font-size: 0.86rem;
+      padding: 8px 10px;
+      resize: vertical;
     }
-
-    function speak(text, rate = 1) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "da-DK";
-      u.rate = rate;
-      const daVoice = pickDanishVoice();
-      if (daVoice) u.voice = daVoice;
-      window.speechSynthesis.speak(u);
-    }
-
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => populateVoiceSelect();
+    .rule-note-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
     }"""
-assert speak_old in src, "speak_old not found"
-src = src.replace(speak_old, speak_new, 1)
+assert style_old in src, "style_old not found"
+src = src.replace(style_old, style_new, 1)
 
-# 4. Settings open/save/test voice
-settings_old = """    document.getElementById("settingsBtn").addEventListener("click", () => {
-      document.getElementById("apiKeyInput").value = localStorage.getItem(AI_KEY_STORAGE) || "";
-      document.getElementById("modelSelect").value = localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_MODEL;
-      document.getElementById("modelsStatus").textContent = "";
-      updateAiStatsBox();
-      settingsModal.classList.add("open");
-    });"""
-settings_new = """    document.getElementById("settingsBtn").addEventListener("click", () => {
-      document.getElementById("apiKeyInput").value = localStorage.getItem(AI_KEY_STORAGE) || "";
-      document.getElementById("modelSelect").value = localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_MODEL;
-      document.getElementById("modelsStatus").textContent = "";
-      populateVoiceSelect();
-      updateAiStatsBox();
-      settingsModal.classList.add("open");
+# 3. Replace GRAMMAR_RULES with 1-8 structure
+rules_old_start = src.index("    const GRAMMAR_RULES = [")
+rules_old_end = src.index("    const STORAGE_KEY = ")
+rules_new = """    const GRAMMAR_RULES = [
+      {
+        id: "1-substantiver",
+        num: 1,
+        cat: "1. Substantiver",
+        title: "Существительные (en / et, form, flertal)",
+        summary: "Около 75% слов — общий род (en), остальные — средний (et). Определённый артикль ставится в конец, множественное число зависит от склонения.",
+        examples: [
+          "en arbejdsplads → arbejdspladsen → arbejdspladser",
+          "et hus → huset → huse (det lille hus)"
+        ],
+        tip: "Сразу учи новое слово с артиклем и проверяй формы в Ordnet."
+      },
+      {
+        id: "2-pronomener",
+        num: 2,
+        cat: "2. Pronomener",
+        title: "Местоимения (personlige, ejested, objekt)",
+        summary: "Различай формы подлежащего и дополнения (jeg/mig, hun/hende, de/dem), а также притяжательные sin/sit/sine при возврате к подлежащему.",
+        examples: [
+          "Jeg ser ham, og han hjælper mig.",
+          "Han tager sin taske. (своя)"
+        ],
+        tip: "В разговорной речи de/dem и mig/dig часто редуцируются."
+      },
+      {
+        id: "3-verber",
+        num: 3,
+        cat: "3. Verber",
+        title: "Глаголы (nutid, datid, førnutid, modal)",
+        summary: "Nutid (-r) не меняется по лицам. Datid — конкретное прошлое, førnutid (har/er + participium) — результат или опыт.",
+        examples: [
+          "Jeg arbejder i dag. — Jeg arbejdede i går.",
+          "Jeg har boet i Danmark i to år."
+        ],
+        tip: "Не заучивай таблицы в вакууме — проговаривай связки с маркерами времени."
+      },
+      {
+        id: "4-adjektiver",
+        num: 4,
+        cat: "4. Adjektiver",
+        title: "Прилагательные и степени сравнения",
+        summary: "Базовая форма с en; с et часто добавляется -t; во множественном и после определённого артикля обычно -e.",
+        examples: [
+          "en stor bil · et stort hus · store huse · det store hus",
+          "god → bedre → bedst"
+        ],
+        tip: "Следи за исключением: lille → den lille → små."
+      },
+      {
+        id: "5-adverbier",
+        num: 5,
+        cat: "5. Adverbier",
+        title: "Наречия и разговорные частицы",
+        summary: "Показывают время, место, степень и оттенок речи (lige, jo, nok, da, også).",
+        examples: [
+          "Kom lige her. — Подойди-ка сюда.",
+          "Det ved du jo godt. — Ты же и так это знаешь."
+        ],
+        tip: "В устной речи именно эти слова делают фразу естественной, а не «книжной»."
+      },
+      {
+        id: "6-praepositioner",
+        num: 6,
+        cat: "6. Præpositioner",
+        title: "Предлоги (på, i, til, om, for)",
+        summary: "Выбор предлога в датском часто идиоматичен и не совпадает дословно с русским или английским.",
+        examples: [
+          "på arbejde · i byen · på mandag · om en time",
+          "glæde sig til · vente på"
+        ],
+        tip: "Фиксируй устойчивые пары целиком, а не по одному предлогу."
+      },
+      {
+        id: "7-konjunktioner",
+        num: 7,
+        cat: "7. Konjunktioner",
+        title: "Союзы (sideordnede vs underordnede)",
+        summary: "Сочинительные (men, og, eller, for) не меняют порядок слов; подчинительные (fordi, at, som, når) открывают придаточное.",
+        examples: [
+          "Jeg kommer ikke, for jeg er træt.",
+          "Jeg kommer ikke, fordi jeg er træt."
+        ],
+        tip: "Разница между for и fordi — классика для письма и устного экзамена."
+      },
+      {
+        id: "8-ordstilling",
+        num: 8,
+        cat: "8. Ordstilling (syntaks)",
+        title: "Синтаксис и порядок слов (V2)",
+        summary: "В главном предложении спрягаемый глагол строго на 2-м месте; в придаточном наречие/ikke часто стоит перед глаголом.",
+        examples: [
+          "I dag skal jeg til lægen.",
+          "...fordi jeg ikke har tid i dag."
+        ],
+        tip: "Перед проверкой письма всегда прогоняй каждое предложение по правилу V2."
+      }
+    ];
+
+"""
+src = src[:rules_old_start] + rules_new + src[rules_old_end:]
+
+# 4. Add rule notes storage & state
+notes_state_old = '    const SLANG_STORAGE = "dansk_lab_slang_v1";'
+notes_state_new = '    const SLANG_STORAGE = "dansk_lab_slang_v1";\n    const RULE_NOTES_STORAGE = "dansk_lab_rule_notes_v1";'
+assert notes_state_old in src, "notes_state_old not found"
+src = src.replace(notes_state_old, notes_state_new, 1)
+
+notes_var_old = '    let slangItems = loadJson(SLANG_STORAGE, SLANG_SEED);'
+notes_var_new = '    let slangItems = loadJson(SLANG_STORAGE, SLANG_SEED);\n    let ruleNotes = loadJson(RULE_NOTES_STORAGE, {});'
+assert notes_var_old in src, "notes_var_old not found"
+src = src.replace(notes_var_old, notes_var_new, 1)
+
+# 5. Update renderRules to sort 1-8 and include per-rule notes with autosave
+render_rules_old_start = src.index("    // Вкладка: ПРАВИЛА")
+render_rules_old_end = src.index("    // Старт")
+render_rules_new = """    // Вкладка: ПРАВИЛА
+    function saveRuleNotes() {
+      localStorage.setItem(RULE_NOTES_STORAGE, JSON.stringify(ruleNotes));
+    }
+
+    function renderRules() {
+      const filtersEl = document.getElementById("rulesFilters");
+      const listEl = document.getElementById("rulesList");
+      if (!filtersEl || !listEl) return;
+
+      const orderedRules = [...GRAMMAR_RULES].sort((a, b) => (a.num || 99) - (b.num || 99));
+      const cats = ["все", ...orderedRules.map(r => r.cat)];
+      filtersEl.innerHTML = cats.map(c =>
+        `<button class="chip ${c === activeRuleCat ? "active" : ""}" data-rcat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+      ).join("");
+
+      filtersEl.querySelectorAll("[data-rcat]").forEach(btn => {
+        btn.onclick = () => {
+          activeRuleCat = btn.dataset.rcat;
+          renderRules();
+        };
+      });
+
+      const q = ruleQuery.trim().toLowerCase();
+      const filtered = orderedRules.filter(r => {
+        const okCat = activeRuleCat === "все" || r.cat === activeRuleCat;
+        const noteText = ruleNotes[r.id] || "";
+        const hay = `${r.title} ${r.cat} ${r.summary} ${r.tip} ${r.examples.join(" ")} ${noteText}`.toLowerCase();
+        return okCat && (!q || hay.includes(q));
+      });
+
+      listEl.innerHTML = filtered.length
+        ? filtered.map(r => {
+          const noteVal = ruleNotes[r.id] || "";
+          return `
+          <div class="list-item" style="display:block;">
+            <div class="meta-row" style="margin-bottom:6px;">
+              <strong>${escapeHtml(r.title)}</strong>
+              <span class="badge badge-muted">${escapeHtml(r.cat)}</span>
+            </div>
+            <p style="font-size:0.92rem; margin-bottom:8px;">${escapeHtml(r.summary)}</p>
+            ${r.examples.map(ex => `<div class="example" style="margin-top:6px;">${escapeHtml(ex)}</div>`).join("")}
+            <div style="font-size:0.83rem; color:var(--muted); margin-top:8px;">
+              <strong>На практике:</strong> ${escapeHtml(r.tip)}
+            </div>
+            <div class="rule-note">
+              <div class="rule-note-meta">
+                <span>Свои заметки / конспект из PDF</span>
+                <span id="noteSaved_${escapeHtml(r.id)}">${noteVal ? "сохранено" : ""}</span>
+              </div>
+              <textarea data-rule-note="${escapeHtml(r.id)}" placeholder="Впиши исключения, примеры из курса или шпаргалку...">${escapeHtml(noteVal)}</textarea>
+            </div>
+          </div>
+        `;
+        }).join("")
+        : `<p style="color:var(--muted); font-size:0.9rem;">Ничего не найдено.</p>`;
+
+      listEl.querySelectorAll("[data-rule-note]").forEach(ta => {
+        ta.addEventListener("input", () => {
+          const id = ta.dataset.ruleNote;
+          ruleNotes[id] = ta.value;
+          saveRuleNotes();
+          const badge = document.getElementById("noteSaved_" + id);
+          if (badge) badge.textContent = ta.value.trim() ? "сохранено" : "";
+        });
+      });
+    }
+
+    document.getElementById("rulesSearch").addEventListener("input", (e) => {
+      ruleQuery = e.target.value;
+      renderRules();
     });
-    document.getElementById("testVoiceBtn").addEventListener("click", () => {
-      const selVal = document.getElementById("voiceSelect").value;
-      if (selVal) localStorage.setItem(VOICE_KEY, selVal);
-      speak("Hej! Hvordan går det? Det spiller max.", 0.95);
-    });"""
-assert settings_old in src, "settings_old not found"
-src = src.replace(settings_old, settings_new, 1)
 
-save_old = """    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
-      localStorage.setItem(AI_KEY_STORAGE, document.getElementById("apiKeyInput").value.trim());
-      const modelVal = document.getElementById("modelSelect").value.trim().replace(/^models\\//, "") || DEFAULT_MODEL;
-      localStorage.setItem(AI_MODEL_STORAGE, modelVal);
-      settingsModal.classList.remove("open");
-    });"""
-save_new = """    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
-      localStorage.setItem(AI_KEY_STORAGE, document.getElementById("apiKeyInput").value.trim());
-      const modelVal = document.getElementById("modelSelect").value.trim().replace(/^models\\//, "") || DEFAULT_MODEL;
-      localStorage.setItem(AI_MODEL_STORAGE, modelVal);
-      const voiceVal = document.getElementById("voiceSelect").value;
-      if (voiceVal) localStorage.setItem(VOICE_KEY, voiceVal);
-      settingsModal.classList.remove("open");
-    });"""
-assert save_old in src, "save_old not found"
-src = src.replace(save_old, save_new, 1)
-
-# 5. Add "Озвучить пример" & Forvo/Google Translate fallback links in Study card
-audio_old = """        <div class="audio-row">
-          <button id="speakNorm">🔊 Озвучить</button>
-          <button id="speakSlow">🐢 Медленно</button>
-          <button class="btn-ai" id="explainAiBtn">✨ Объяснить проще</button>
-        </div>"""
-audio_new = """        <div class="audio-row">
-          <button id="speakNorm">🔊 Озвучить</button>
-          <button id="speakSlow">🐢 Медленно</button>
-          ${c.example ? `<button id="speakExample">💬 Пример</button>` : ""}
-          <a class="link-btn" href="https://forvo.com/search/${encodeURIComponent(c.da.replace(/^(en|et)\\s+/i, ""))}/da/" target="_blank" rel="noopener">Forvo</a>
-          <button class="btn-ai" id="explainAiBtn">✨ Объяснить проще</button>
-        </div>"""
-assert audio_old in src, "audio_old not found"
-src = src.replace(audio_old, audio_new, 1)
-
-bind_speak_old = """      document.getElementById("speakNorm").onclick = () => speak(c.da, 1);
-      document.getElementById("speakSlow").onclick = () => speak(c.da, 0.72);"""
-bind_speak_new = """      document.getElementById("speakNorm").onclick = () => speak(c.da, 1);
-      document.getElementById("speakSlow").onclick = () => speak(c.da, 0.72);
-      const exBtn = document.getElementById("speakExample");
-      if (exBtn) exBtn.onclick = () => speak(c.example, 0.92);"""
-assert bind_speak_old in src, "bind_speak_old not found"
-src = src.replace(bind_speak_old, bind_speak_new, 1)
-
-# 6. Init voices on load
-init_old = """    // Старт
-    renderStudy();"""
-init_new = """    // Старт
-    populateVoiceSelect();
-    renderStudy();"""
-assert init_old in src, "init_old not found"
-src = src.replace(init_old, init_new, 1)
+"""
+src = src[:render_rules_old_start] + render_rules_new + src[render_rules_old_end:]
 
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(src)
 
-print("Updated index.html v3.3, bytes:", len(src.encode("utf-8")))
+print("Updated index.html v3.4, bytes:", len(src.encode("utf-8")))
