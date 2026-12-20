@@ -55,10 +55,7 @@
       padding: 16px;
     }
 
-    .app {
-      max-width: 720px;
-      margin: 0 auto;
-    }
+    .app { max-width: 720px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -68,11 +65,7 @@
       margin-bottom: 18px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
 
     .flag {
       width: 28px;
@@ -82,21 +75,14 @@
       position: relative;
       flex-shrink: 0;
     }
-    .flag::before, .flag::after {
-      content: "";
-      position: absolute;
-      background: #fff;
-    }
+    .flag::before, .flag::after { content: ""; position: absolute; background: #fff; }
     .flag::before { left: 8px; top: 0; width: 4px; height: 100%; }
     .flag::after { top: 8px; left: 0; height: 4px; width: 100%; }
 
     .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
     .brand small { display: block; color: var(--muted); font-size: 0.78rem; }
 
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .header-actions { display: flex; gap: 8px; }
 
     button {
       font: inherit;
@@ -127,10 +113,7 @@
     }
     .btn-ai:hover { background: color-mix(in srgb, var(--ai) 18%, transparent); }
 
-    .btn-icon {
-      padding: 8px 10px;
-      font-size: 1rem;
-    }
+    .btn-icon { padding: 8px 10px; font-size: 1rem; }
 
     nav.tabs {
       display: grid;
@@ -139,9 +122,8 @@
       background: var(--surface-alt);
       padding: 4px;
       border-radius: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
-
     nav.tabs button {
       border: none;
       background: transparent;
@@ -154,6 +136,27 @@
       background: var(--surface);
       color: var(--text);
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .chip {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+      font-weight: 600;
     }
 
     .panel { display: none; }
@@ -186,43 +189,15 @@
       background: var(--accent-soft);
       color: var(--accent);
     }
-    .badge-muted {
-      background: var(--surface-alt);
-      color: var(--muted);
-    }
+    .badge-muted { background: var(--surface-alt); color: var(--muted); }
 
-    .word-main {
-      font-size: 1.7rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-    }
+    .word-main { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .word-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 14px; }
 
-    .word-sub {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 14px;
-    }
+    .audio-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 
-    .audio-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .answer-box {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .translation {
-      font-size: 1.2rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
+    .answer-box { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .translation { font-size: 1.2rem; font-weight: 600; margin-bottom: 8px; }
     .example {
       background: var(--surface-alt);
       border-radius: 10px;
@@ -241,28 +216,13 @@
       white-space: pre-wrap;
     }
 
-    .rating-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 16px;
-    }
-
+    .rating-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
     .rate-bad { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
     .rate-mid { background: var(--warn-soft); color: var(--warn); border-color: transparent; font-weight: 600; }
     .rate-good { background: var(--ok-soft); color: var(--ok); border-color: transparent; font-weight: 600; }
 
-    .dk-keys {
-      display: flex;
-      gap: 6px;
-      margin: 8px 0;
-      flex-wrap: wrap;
-    }
-    .dk-keys button {
-      font-weight: 700;
-      min-width: 40px;
-      padding: 6px 10px;
-    }
+    .dk-keys { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+    .dk-keys button { font-weight: 700; min-width: 40px; padding: 6px 10px; }
 
     input[type="text"], input[type="password"], textarea, select {
       width: 100%;
@@ -274,27 +234,13 @@
       color: var(--text);
       outline: none;
     }
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--accent);
-    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 
     .field { margin-bottom: 12px; }
-    .field label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--muted);
-    }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 520px) {
-      .row-2 { grid-template-columns: 1fr; }
-    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
 
     .list-item {
       display: flex;
@@ -306,12 +252,7 @@
     }
     .list-item:last-child { border-bottom: none; }
 
-    .status {
-      font-size: 0.88rem;
-      margin-top: 8px;
-      padding: 8px 12px;
-      border-radius: 10px;
-    }
+    .status { font-size: 0.88rem; margin-top: 8px; padding: 8px 12px; border-radius: 10px; }
     .status.ok { background: var(--ok-soft); color: var(--ok); }
     .status.err { background: var(--accent-soft); color: var(--accent); }
     .status.info { background: var(--surface-alt); color: var(--muted); }
@@ -352,6 +293,14 @@
       color: var(--text);
     }
     .link-btn:hover { background: var(--surface-alt); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 8px;
+      padding-bottom: 16px;
+    }
   </style>
 </head>
 <body>
@@ -378,6 +327,7 @@
 
     <!-- ВКЛАДКА: УЧИТЬ -->
     <section id="tab-study" class="panel active">
+      <div class="filter-bar" id="tagFilters"></div>
       <div class="card" id="studyCard"></div>
     </section>
 
@@ -391,7 +341,7 @@
       <div class="card">
         <h2 style="font-size:1.05rem; margin-bottom:12px;">Добавить слово или фразу</h2>
         <div class="field">
-          <label for="inDa">Датский (можно с артиклем en/et)</label>
+          <label for="inDa">Датский (или русский для автоперевода)</label>
           <input type="text" id="inDa" placeholder="например: et hus или hvordan går det?" />
           <div class="dk-keys">
             <button type="button" data-insert="inDa" data-char="æ">æ</button>
@@ -444,6 +394,8 @@
         <div id="vocabList"></div>
       </div>
     </section>
+
+    <footer>Dansk Lab v3.0 · Данные хранятся локально в браузере</footer>
   </div>
 
   <!-- МОДАЛКА НАСТРОЕК AI -->
@@ -454,143 +406,81 @@
         <button id="closeSettingsBtn">✕</button>
       </div>
       <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-        Ключ хранится только в твоём браузере (<code>localStorage</code>) и никуда не отправляется, кроме официального Gemini API.
+        Ключ хранится только в твоём браузере (<code>localStorage</code>). При ошибках <code>503</code>/<code>429</code> приложение само делает повтор и пробует резервную модель.
       </p>
       <div class="field">
         <label for="apiKeyInput">Gemini API Key</label>
         <input type="password" id="apiKeyInput" placeholder="AIza..." />
       </div>
       <div class="field">
-        <label for="modelSelect">Модель</label>
+        <label for="modelSelect">Основная модель</label>
         <div style="display:flex; gap:6px;">
-          <input type="text" id="modelSelect" list="modelsList" placeholder="например: gemini-flash-latest" />
+          <input type="text" id="modelSelect" list="modelsList" placeholder="gemini-flash-latest" />
           <datalist id="modelsList">
             <option value="gemini-flash-latest"></option>
+            <option value="gemini-flash-lite-latest"></option>
             <option value="gemini-pro-latest"></option>
           </datalist>
-          <button type="button" id="loadModelsBtn" title="Подгрузить доступные модели">↻</button>
+          <button type="button" id="loadModelsBtn" title="Подгрузить доступные текстовые модели">↻</button>
         </div>
         <small id="modelsStatus" style="color:var(--muted); font-size:0.78rem;"></small>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px;">
         <a class="link-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">↗ Получить ключ</a>
-        <button class="btn-primary" id="saveSettingsBtn">Сохранить</button>
+        <div style="display:flex; gap:6px;">
+          <button id="clearCacheBtn" title="Очистить кэш ответов ИИ">🧹 Кэш</button>
+          <button class="btn-primary" id="saveSettingsBtn">Сохранить</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     const DEFAULT_CARDS = [
-      {
-        id: "1",
-        da: "Hvordan går det?",
-        ru: "Как дела?",
-        forms: "разговорная фраза",
-        example: "Hej! Hvordan går det med dig i dag?",
-        sound: "«d» в går и dig звучит очень мягко или почти не слышно",
-        tag: "разговор",
-        score: 0
-      },
-      {
-        id: "2",
-        da: "Det gør ikke noget",
-        ru: "Ничего страшного / неважно",
-        forms: "разговорная фраза",
-        example: "Undskyld jeg er sen! — Det gør ikke noget.",
-        sound: "произносится слитно, ближе к «де гё ик ноэд»",
-        tag: "разговор",
-        score: 0
-      },
-      {
-        id: "3",
-        da: "et hus",
-        ru: "дом",
-        forms: "et hus, huset, huse",
-        example: "Vi bor i et lille hus.",
-        sound: "долгий «u», чёткое «s»",
-        tag: "база",
-        score: 0
-      },
-      {
-        id: "4",
-        da: "en arbejdsplads",
-        ru: "рабочее место",
-        forms: "en arbejdsplads, arbejdspladsen, arbejdspladser",
-        example: "Det er en rigtig god arbejdsplads.",
-        sound: "ударение на первый слог, «d» в конце не звучит",
-        tag: "работа",
-        score: 0
-      },
-      {
-        id: "5",
-        da: "Jeg forstår ikke",
-        ru: "Я не понимаю",
-        forms: "forstå, forstår, forstod, forstået",
-        example: "Kan du sige det langsommere? Jeg forstår ikke.",
-        sound: "конечная «g» в jeg часто превращается в мягкое «я»",
-        tag: "разговор",
-        score: 0
-      },
-      {
-        id: "6",
-        da: "en aftale",
-        ru: "договорённость / встреча",
-        forms: "en aftale, aftalen, aftaler",
-        example: "Vi har en aftale på fredag.",
-        sound: "ударение на «af»",
-        tag: "экзамен",
-        score: 0
-      },
-      {
-        id: "7",
-        da: "selvfølgelig",
-        ru: "конечно / разумеется",
-        forms: "наречие",
-        example: "Kan du hjælpe mig? — Ja, selvfølgelig!",
-        sound: "в быстрой речи звучит короче: «сефёли»",
-        tag: "разговор",
-        score: 0
-      },
-      {
-        id: "8",
-        da: "et spørgsmål",
-        ru: "вопрос",
-        forms: "et spørgsmål, spørgsmålet, spørgsmål",
-        example: "Må jeg stille et spørgsmål?",
-        sound: "«g» мягкая, ударение на первый слог",
-        tag: "экзамен",
-        score: 0
-      }
+      { id: "1", da: "Hvordan går det?", ru: "Как дела?", forms: "разговорная фраза", example: "Hej! Hvordan går det med dig i dag?", sound: "«d» в går и dig звучит очень мягко или почти не слышно", tag: "разговор", score: 0 },
+      { id: "2", da: "Det gør ikke noget", ru: "Ничего страшного / неважно", forms: "разговорная фраза", example: "Undskyld jeg er sen! — Det gør ikke noget.", sound: "произносится слитно, ближе к «де гё ик ноэд»", tag: "разговор", score: 0 },
+      { id: "3", da: "et hus", ru: "дом", forms: "et hus, huset, huse", example: "Vi bor i et lille hus.", sound: "долгий «u», чёткое «s»", tag: "база", score: 0 },
+      { id: "4", da: "en arbejdsplads", ru: "рабочее место", forms: "en arbejdsplads, arbejdspladsen, arbejdspladser", example: "Det er en rigtig god arbejdsplads.", sound: "ударение на первый слог, «d» в конце не звучит", tag: "работа", score: 0 },
+      { id: "5", da: "Jeg forstår ikke", ru: "Я не понимаю", forms: "forstå, forstår, forstod, forstået", example: "Kan du sige det langsommere? Jeg forstår ikke.", sound: "конечная «g» в jeg часто превращается в мягкое «я»", tag: "разговор", score: 0 },
+      { id: "6", da: "en aftale", ru: "договорённость / встреча", forms: "en aftale, aftalen, aftaler", example: "Vi har en aftale på fredag.", sound: "ударение на «af»", tag: "экзамен", score: 0 },
+      { id: "7", da: "selvfølgelig", ru: "конечно / разумеется", forms: "наречие", example: "Kan du hjælpe mig? — Ja, selvfølgelig!", sound: "в быстрой речи звучит короче: «сефёли»", tag: "разговор", score: 0 },
+      { id: "8", da: "et spørgsmål", ru: "вопрос", forms: "et spørgsmål, spørgsmålet, spørgsmål", example: "Må jeg stille et spørgsmål?", sound: "«g» мягкая, ударение на первый слог", tag: "экзамен", score: 0 }
     ];
 
     const STORAGE_KEY = "dansk_lab_cards_v2";
     const AI_KEY_STORAGE = "dansk_lab_gemini_key";
     const AI_MODEL_STORAGE = "dansk_lab_gemini_model";
-    const DEFAULT_MODEL = "gemini-flash-latest";
+    const AI_CACHE_STORAGE = "dansk_lab_ai_cache_v1";
     const THEME_KEY = "dansk_lab_theme";
+    const DEFAULT_MODEL = "gemini-flash-latest";
+    const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-pro-latest"];
 
     let cards = loadCards();
-    let currentIndex = 0;
+    let aiCache = loadJson(AI_CACHE_STORAGE, {});
+    let activeTag = "все";
+    let currentCardId = null;
     let showAnswer = false;
     let aiExplanation = "";
     let writeIndex = 0;
     let writeFeedback = null;
     let writeAiText = "";
 
-    function loadCards() {
+    function loadJson(key, fallback) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
-        }
-      } catch (e) {}
-      return [...DEFAULT_CARDS];
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
     }
 
-    function saveCards() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    function loadCards() {
+      const parsed = loadJson(STORAGE_KEY, null);
+      return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_CARDS];
     }
+
+    function saveCards() { localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); }
+    function saveAiCache() { localStorage.setItem(AI_CACHE_STORAGE, JSON.stringify(aiCache)); }
 
     function ordnetUrl(text) {
       const clean = (text || "").replace(/^(en|et)\s+/i, "").trim();
@@ -603,6 +493,9 @@
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "da-DK";
       u.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const daVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("da"));
+      if (daVoice) u.voice = daVoice;
       window.speechSynthesis.speak(u);
     }
 
@@ -614,9 +507,17 @@
         .replace(/"/g, "&quot;");
     }
 
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    function isTextModel(name) {
+      const n = name.toLowerCase();
+      return !/(tts|audio|image|live|embedding|veo|imagen|robotics|computer-use)/.test(n);
+    }
+
     // Тема
-    const savedTheme = localStorage.getItem(THEME_KEY);
-    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    if (localStorage.getItem(THEME_KEY) === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
     document.getElementById("themeBtn").addEventListener("click", () => {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       if (isDark) {
@@ -642,58 +543,97 @@
     });
     document.getElementById("saveSettingsBtn").addEventListener("click", () => {
       localStorage.setItem(AI_KEY_STORAGE, document.getElementById("apiKeyInput").value.trim());
-      const modelVal = document.getElementById("modelSelect").value.trim() || DEFAULT_MODEL;
+      const modelVal = document.getElementById("modelSelect").value.trim().replace(/^models\//, "") || DEFAULT_MODEL;
       localStorage.setItem(AI_MODEL_STORAGE, modelVal);
       settingsModal.classList.remove("open");
     });
+    document.getElementById("clearCacheBtn").addEventListener("click", () => {
+      aiCache = {};
+      saveAiCache();
+      document.getElementById("modelsStatus").textContent = "Кэш ответов ИИ очищен.";
+    });
+
     document.getElementById("loadModelsBtn").addEventListener("click", async () => {
       const key = document.getElementById("apiKeyInput").value.trim() || localStorage.getItem(AI_KEY_STORAGE) || "";
       const status = document.getElementById("modelsStatus");
-      if (!key) {
-        status.textContent = "Сначала вставь API-ключ.";
-        return;
-      }
-      status.textContent = "Загружаю список...";
+      if (!key) { status.textContent = "Сначала вставь API-ключ."; return; }
+      status.textContent = "Загружаю текстовые модели...";
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error?.message || `HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
         const names = (data.models || [])
           .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
-          .map(m => m.name.replace("models/", ""));
+          .map(m => m.name.replace("models/", ""))
+          .filter(isTextModel);
         const dl = document.getElementById("modelsList");
         dl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
-        const preferred = names.find(n => n.includes("flash") && !n.includes("image") && !n.includes("audio")) || names[0] || "";
-        if (preferred) document.getElementById("modelSelect").value = preferred;
-        status.textContent = `Найдено моделей: ${names.length}. Выбрана: ${preferred}`;
+        const preferred =
+          names.find(n => n === "gemini-flash-latest") ||
+          names.find(n => n === "gemini-flash-lite-latest") ||
+          names.find(n => n.includes("flash")) ||
+          names[0] || DEFAULT_MODEL;
+        document.getElementById("modelSelect").value = preferred;
+        status.textContent = `Текстовых моделей: ${names.length}. Выбрана: ${preferred}`;
       } catch (e) {
         status.textContent = "Ошибка загрузки: " + e.message;
       }
     });
 
-    async function callGemini(prompt) {
+    async function callGemini(prompt, opts = {}) {
       const key = localStorage.getItem(AI_KEY_STORAGE) || "";
-      const model = (localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_MODEL).replace(/^models\//, "");
       if (!key) {
         settingsModal.classList.add("open");
         throw new Error("Сначала добавь Gemini API-ключ в настройках (⚙️).");
       }
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        })
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error("Ошибка Gemini API: " + res.status + " " + errText.slice(0, 180));
+
+      if (opts.cacheKey && aiCache[opts.cacheKey]) {
+        return aiCache[opts.cacheKey];
       }
-      const data = await res.json();
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+
+      const primary = (localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_MODEL).replace(/^models\//, "");
+      const modelQueue = [...new Set([primary, ...FALLBACK_MODELS])];
+      let lastError = "Неизвестная ошибка API";
+
+      for (const model of modelQueue) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const body = { contents: [{ parts: [{ text: prompt }] }] };
+          if (opts.json) body.generationConfig = { responseMimeType: "application/json" };
+
+          try {
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body)
+            });
+
+            if (res.ok) {
+              const data = await res.json();
+              const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+              if (opts.cacheKey && text) {
+                aiCache[opts.cacheKey] = text;
+                saveAiCache();
+              }
+              return text;
+            }
+
+            const errText = await res.text();
+            lastError = `(${model}) ${res.status}: ${errText.slice(0, 140)}`;
+
+            if (res.status === 503 || res.status === 429) {
+              await sleep(attempt === 0 ? 1500 : 3000);
+              continue;
+            }
+            if (res.status === 404 || res.status === 400) break;
+            throw new Error(lastError);
+          } catch (e) {
+            lastError = e.message;
+            if (attempt === 0) await sleep(1200);
+          }
+        }
+      }
+      throw new Error("Не удалось получить ответ от Gemini. " + lastError);
     }
 
     // Вкладки
@@ -709,20 +649,57 @@
       });
     });
 
+    function getFilteredCards() {
+      if (activeTag === "все") return cards;
+      return cards.filter(c => (c.tag || "разговор") === activeTag);
+    }
+
+    function pickNextCard(list, excludeId) {
+      if (!list.length) return null;
+      const pool = list.length > 1 ? list.filter(c => c.id !== excludeId) : list;
+      const sorted = [...pool].sort((a, b) => (a.score || 0) - (b.score || 0));
+      const minScore = sorted[0].score || 0;
+      const weakest = sorted.filter(c => (c.score || 0) <= minScore + 1);
+      return weakest[Math.floor(Math.random() * weakest.length)];
+    }
+
+    function renderTagFilters() {
+      const bar = document.getElementById("tagFilters");
+      const tags = ["все", ...new Set(cards.map(c => c.tag || "разговор"))];
+      bar.innerHTML = tags.map(t =>
+        `<button class="chip ${t === activeTag ? "active" : ""}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+      ).join("");
+      bar.querySelectorAll("[data-tag]").forEach(btn => {
+        btn.onclick = () => {
+          activeTag = btn.dataset.tag;
+          currentCardId = null;
+          showAnswer = false;
+          aiExplanation = "";
+          renderStudy();
+        };
+      });
+    }
+
     // Вкладка: УЧИТЬ
     function renderStudy() {
+      renderTagFilters();
       const el = document.getElementById("studyCard");
-      if (!cards.length) {
-        el.innerHTML = `<p>Словарь пуст. Добавь первую карточку во вкладке «Словарь».</p>`;
+      const list = getFilteredCards();
+      if (!list.length) {
+        el.innerHTML = `<p>В этой категории пока нет карточек.</p>`;
         return;
       }
-      if (currentIndex >= cards.length) currentIndex = 0;
-      const c = cards[currentIndex];
+      let c = list.find(x => x.id === currentCardId);
+      if (!c) {
+        c = pickNextCard(list, null);
+        currentCardId = c.id;
+      }
+
       el.innerHTML = `
         <div class="meta-row">
           <div style="display:flex; gap:6px; align-items:center;">
-            <span class="badge">${escapeHtml(c.tag || "общее")}</span>
-            <span class="badge badge-muted">${currentIndex + 1} / ${cards.length}</span>
+            <span class="badge">${escapeHtml(c.tag || "разговор")}</span>
+            <span class="badge badge-muted">Уровень: ${c.score || 0}</span>
           </div>
           <a class="link-btn" href="${ordnetUrl(c.da)}" target="_blank" rel="noopener">↗ Ordnet</a>
         </div>
@@ -759,13 +736,13 @@
         try {
           aiExplanation = await callGemini(
             `Объясни коротко и по-русски датское слово/фразу "${c.da}" (перевод: "${c.ru}"). ` +
-            `Напиши: 1) как реально используется в разговорной речи, 2) короткий пример с переводом, 3) на что обратить внимание в произношении. Без воды.`
+            `Напиши: 1) как реально используется в разговорной речи, 2) короткий пример с переводом, 3) на что обратить внимание в произношении. Без воды.`,
+            { cacheKey: `explain:${c.da.toLowerCase()}` }
           );
-          renderStudy();
         } catch (err) {
           aiExplanation = err.message;
-          renderStudy();
         }
+        renderStudy();
       };
 
       const showBtn = document.getElementById("showAnsBtn");
@@ -776,7 +753,8 @@
           const delta = Number(b.dataset.rate);
           c.score = Math.max(0, (c.score || 0) + delta);
           saveCards();
-          currentIndex = (currentIndex + 1) % cards.length;
+          const next = pickNextCard(list, c.id);
+          currentCardId = next ? next.id : c.id;
           showAnswer = false;
           aiExplanation = "";
           renderStudy();
@@ -795,7 +773,7 @@
       const c = cards[writeIndex];
       el.innerHTML = `
         <div class="meta-row">
-          <span class="badge">${escapeHtml(c.tag || "общее")}</span>
+          <span class="badge">${escapeHtml(c.tag || "разговор")}</span>
           <a class="link-btn" href="${ordnetUrl(c.da)}" target="_blank" rel="noopener">↗ Ordnet</a>
         </div>
         <div class="word-sub" style="margin-bottom:4px;">Напиши по-датски:</div>
@@ -824,10 +802,13 @@
         const norm = (s) => s.toLowerCase().replace(/[.,!?]/g, "").replace(/\s+/g, " ").trim();
         if (norm(val) === norm(c.da)) {
           writeFeedback = { ok: true, msg: "Точно! " + c.da };
+          c.score = Math.min(10, (c.score || 0) + 1);
           speak(c.da, 1);
         } else {
           writeFeedback = { ok: false, msg: `Почти. Эталон: ${c.da}` };
+          c.score = Math.max(0, (c.score || 0) - 1);
         }
+        saveCards();
         renderWrite();
       };
 
@@ -864,7 +845,7 @@
           <div>
             <strong>${escapeHtml(c.da)}</strong> — ${escapeHtml(c.ru)}
             <div style="font-size:0.82rem; color:var(--muted);">
-              ${escapeHtml(c.forms || "")} ${c.tag ? "· #" + escapeHtml(c.tag) : ""}
+              ${escapeHtml(c.forms || "")} ${c.tag ? "· #" + escapeHtml(c.tag) : ""} · lvl ${c.score || 0}
             </div>
           </div>
           <div style="display:flex; gap:6px; flex-shrink:0;">
@@ -883,12 +864,10 @@
       });
     }
 
-    // Обновление ссылки Ordnet в форме
     document.getElementById("inDa").addEventListener("input", (e) => {
       document.getElementById("formOrdnetLink").href = ordnetUrl(e.target.value);
     });
 
-    // Кнопки вставки æ ø å
     function bindDkInserts() {
       document.querySelectorAll("[data-insert]").forEach(btn => {
         btn.onclick = () => {
@@ -916,11 +895,12 @@
       }
       e.target.disabled = true;
       e.target.textContent = "⏳ Заполняю...";
-      status.innerHTML = "";
+      status.innerHTML = `<div class="status info">Запрашиваю Gemini (если будет 503 — сам попробую резервную модель)...</div>`;
       try {
         const text = await callGemini(
-          `Ты словарь датского языка (в стиле Ordnet/DDO). Для слова или фразы "${word}" верни СТРОГО JSON без markdown-блоков:\n` +
-          `{"da":"датский вариант с en/et если существительное","ru":"краткий русский перевод","forms":"формы: en/et, мн.ч. или формы глагола","example":"короткий живой пример на датском","sound":"краткая пометка как звучит в быстрой речи","tag":"разговор|работа|экзамен|база"}`
+          `Ты словарь датского языка (в стиле Ordnet/DDO). Для слова или фразы "${word}" верни СТРОГО JSON без markdown:\n` +
+          `{"da":"датский вариант с en/et если существительное","ru":"краткий русский перевод","forms":"формы: en/et, мн.ч. или формы глагола","example":"короткий живой пример на датском","sound":"краткая пометка как звучит в быстрой речи","tag":"разговор|работа|экзамен|база"}`,
+          { json: true, cacheKey: `fill:${word.toLowerCase()}` }
         );
         const jsonStr = text.replace(/```json|```/g, "").trim();
         const obj = JSON.parse(jsonStr);
