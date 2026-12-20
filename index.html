@@ -55,7 +55,7 @@
       padding: 16px;
     }
 
-    .app { max-width: 720px; margin: 0 auto; }
+    .app { max-width: 760px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -117,20 +117,23 @@
 
     nav.tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       background: var(--surface-alt);
       padding: 4px;
       border-radius: 12px;
       margin-bottom: 14px;
+      overflow-x: auto;
     }
     nav.tabs button {
       border: none;
       background: transparent;
       color: var(--muted);
       font-weight: 600;
-      padding: 10px;
+      padding: 10px 8px;
       border-radius: 9px;
+      white-space: nowrap;
+      font-size: 0.9rem;
     }
     nav.tabs button.active {
       background: var(--surface);
@@ -190,6 +193,7 @@
       color: var(--accent);
     }
     .badge-muted { background: var(--surface-alt); color: var(--muted); }
+    .badge-ai { background: var(--ai-soft); color: var(--ai); }
 
     .word-main { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
     .word-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 14px; }
@@ -222,7 +226,7 @@
     .rate-good { background: var(--ok-soft); color: var(--ok); border-color: transparent; font-weight: 600; }
 
     .dk-keys { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
-    .dk-keys button { font-weight: 700; min-width: 40px; padding: 6px 10px; }
+    .dk-keys button { font-weight: 700; min-width: 42px; padding: 7px 11px; }
 
     input[type="text"], input[type="password"], textarea, select {
       width: 100%;
@@ -240,7 +244,10 @@
     .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) {
+      .row-2 { grid-template-columns: 1fr; }
+      nav.tabs { grid-template-columns: repeat(3, 1fr); }
+    }
 
     .list-item {
       display: flex;
@@ -275,7 +282,7 @@
       border-radius: var(--radius);
       padding: 20px;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       box-shadow: var(--shadow);
     }
 
@@ -310,7 +317,7 @@
         <div class="flag" aria-hidden="true"></div>
         <div>
           <h1>Dansk Lab</h1>
-          <small>Тренажёр датского · Ordnet + Gemini AI</small>
+          <small>Тренажёр датского · Ordnet + оффлайн-ядро + Gemini AI</small>
         </div>
       </div>
       <div class="header-actions">
@@ -319,10 +326,12 @@
       </div>
     </header>
 
-    <nav class="tabs">
+    <nav class="tabs" id="mainTabs">
       <button class="active" data-tab="study">Учить</button>
       <button data-tab="write">Письмо</button>
       <button data-tab="vocab">Словарь</button>
+      <button data-tab="slang">Сленг</button>
+      <button data-tab="rules">Правила</button>
     </nav>
 
     <!-- ВКЛАДКА: УЧИТЬ -->
@@ -388,14 +397,56 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button id="exportBtn">↓ Экспорт JSON</button>
             <button id="importBtn">↑ Импорт</button>
+            <button id="restoreBackupBtn" title="Восстановить из авто-бэкапа">↩ Бэкап</button>
             <input type="file" id="importFile" accept=".json" style="display:none;" />
           </div>
+        </div>
+        <div class="field">
+          <input type="text" id="vocabSearch" placeholder="Поиск по словарю (датский, русский, тег)..." />
         </div>
         <div id="vocabList"></div>
       </div>
     </section>
 
-    <footer>Dansk Lab v3.0 · Данные хранятся локально в браузере</footer>
+    <!-- ВКЛАДКА: СЛЕНГ -->
+    <section id="tab-slang" class="panel">
+      <div class="card">
+        <div class="meta-row">
+          <div>
+            <h2 style="font-size:1.05rem;">Живой датский и сленг</h2>
+            <small style="color:var(--muted);">То, что обычно всплывает в речи и чатах · оффлайн-база + кэш ИИ</small>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <select id="slangScene" style="width:auto; padding:7px 10px;">
+              <option value="разговор в быту">Быт и друзья</option>
+              <option value="работа и пауза на кофе">Работа / коллег-чат</option>
+              <option value="улица и молодёжь">Улица / молодёжь</option>
+              <option value="ирония и реакция">Реакции и ирония</option>
+            </select>
+            <button class="btn-ai" id="genSlangBtn">✨ Новая порция</button>
+          </div>
+        </div>
+        <div id="slangStatus"></div>
+        <div id="slangList"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА: ПРАВИЛА -->
+    <section id="tab-rules" class="panel">
+      <div class="card">
+        <div class="meta-row">
+          <div>
+            <h2 style="font-size:1.05rem;">Основные правила датского</h2>
+            <small style="color:var(--muted);">Короткая шпаргалка · работает оффлайн</small>
+          </div>
+          <input type="text" id="rulesSearch" placeholder="Поиск по правилам..." style="max-width:240px; padding:7px 10px;" />
+        </div>
+        <div class="filter-bar" id="rulesFilters"></div>
+        <div id="rulesList"></div>
+      </div>
+    </section>
+
+    <footer>Dansk Lab v3.2 · Оффлайн-ядро + кэш ИИ · Данные хранятся локально</footer>
   </div>
 
   <!-- МОДАЛКА НАСТРОЕК AI -->
@@ -406,7 +457,7 @@
         <button id="closeSettingsBtn">✕</button>
       </div>
       <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-        Ключ хранится только в твоём браузере (<code>localStorage</code>). При ошибках <code>503</code>/<code>429</code> приложение само делает повтор и пробует резервную модель.
+        Ключ хранится только в твоём браузере (<code>localStorage</code>). При <code>503</code>/<code>429</code> или таймауте <code>12s</code> запрос быстро переключается на <code>flash-lite</code>.
       </p>
       <div class="field">
         <label for="apiKeyInput">Gemini API Key</label>
@@ -415,16 +466,17 @@
       <div class="field">
         <label for="modelSelect">Основная модель</label>
         <div style="display:flex; gap:6px;">
-          <input type="text" id="modelSelect" list="modelsList" placeholder="gemini-flash-latest" />
+          <input type="text" id="modelSelect" list="modelsList" placeholder="gemini-flash-lite-latest" />
           <datalist id="modelsList">
-            <option value="gemini-flash-latest"></option>
             <option value="gemini-flash-lite-latest"></option>
+            <option value="gemini-flash-latest"></option>
             <option value="gemini-pro-latest"></option>
           </datalist>
           <button type="button" id="loadModelsBtn" title="Подгрузить доступные текстовые модели">↻</button>
         </div>
         <small id="modelsStatus" style="color:var(--muted); font-size:0.78rem;"></small>
       </div>
+      <div class="status info" id="aiStatsBox" style="margin-bottom:12px;"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px;">
         <a class="link-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">↗ Получить ключ</a>
         <div style="display:flex; gap:6px;">
@@ -447,23 +499,112 @@
       { id: "8", da: "et spørgsmål", ru: "вопрос", forms: "et spørgsmål, spørgsmålet, spørgsmål", example: "Må jeg stille et spørgsmål?", sound: "«g» мягкая, ударение на первый слог", tag: "экзамен", score: 0 }
     ];
 
+    const SLANG_SEED = [
+      { da: "det spiller max", ru: "вообще огонь / супер работает", ctx: "одобрение идеи, плана или техники", sound: "звучит бодро, без пауз", tag: "разговор" },
+      { da: "ej, slap lige af", ru: "да ладно, выдохни / не кипятись", ctx: "смягчить спор или шутку", sound: "«ej» короткое, «lige» часто редуцируется", tag: "разговор" },
+      { da: "jeg er helt smadret", ru: "я в хлам уставший / выжатый как лимон", ctx: "после смены, тренировки или долгого дня", sound: "ударение на «smad»", tag: "работа" },
+      { da: "det er mega optur", ru: "прям топ / очень круто", ctx: "неформальная позитивная реакция", sound: "«mega» как «меа» в быстрой речи", tag: "разговор" },
+      { da: "gid", ru: "эх, если бы не лень / вот бы кто-то сделал", ctx: "полушутливое нежелание что-то начинать", sound: "короткое, часто с интонацией вздоха", tag: "разговор" },
+      { da: "det kører bare", ru: "всё идёт как по маслу", ctx: "когда дела на работе или учёбе сдвинулись", sound: "«bare» мягко, почти «баре»", tag: "работа" },
+      { da: "kan du ikke lige...", ru: "не мог бы ты быстренько / по-дружески...", ctx: "смягчённая просьба в чате или на кухне", sound: "«lige» работает как маркер вежливости/близости", tag: "разговор" },
+      { da: "nederen", ru: "отстой / облом / неприятно", ctx: "быстрая оценка ситуации или погоды", sound: "ударение на первый слог", tag: "разговор" }
+    ];
+
+    const GRAMMAR_RULES = [
+      {
+        id: "v2",
+        cat: "синтаксис",
+        title: "Правило V2 (глагол всегда на 2-м месте)",
+        summary: "В обычном повествовательном предложении спрягаемый глагол стоит строго на второй позиции — даже если в начало вынесено время или место.",
+        examples: [
+          "I dag arbejder jeg sent. — Сегодня я работаю допоздна.",
+          "På fredag har vi en aftale. — В пятницу у нас встреча."
+        ],
+        tip: "Частая ошибка на письме и в устной речи: поставить «jeg» сразу после «I dag»."
+      },
+      {
+        id: "en-et",
+        cat: "существительные",
+        title: "Род en / et и определённый артикль",
+        summary: "Около 75% слов — общий род (en), остальные — средний (et). Определённый артикль приклеивается в конец слова.",
+        examples: [
+          "en arbejdsplads → arbejdspladsen",
+          "et hus → huset (с прилагательным: det lille hus)"
+        ],
+        tip: "Всегда учи новое существительное сразу с en/et и проверяй форму в Ordnet."
+      },
+      {
+        id: "inversion-q",
+        cat: "вопросы",
+        title: "Вопросы без вопросительного слова",
+        summary: "Глагол уходит на 1-е место, перед подлежащим.",
+        examples: [
+          "Forstår du det? — Ты это понимаешь?",
+          "Kan vi tage den om lidt? — Можем обсудить это чуть позже?"
+        ],
+        tip: "С вопросительным словом порядок привычный: Hvor bor du? / Hvordan går det?"
+      },
+      {
+        id: "ikke-pos",
+        cat: "отрицание",
+        title: "Куда ставить ikke",
+        summary: "В главном предложении ikke обычно идёт после глагола (и после местоимения-дополнения).",
+        examples: [
+          "Jeg forstår ikke. — Я не понимаю.",
+          "Jeg ved det ikke. — Я не знаю."
+        ],
+        tip: "В придаточных (fordi, at, som) ikke часто встаёт перед глаголом: ...fordi jeg ikke har tid."
+      },
+      {
+        id: "tenses",
+        cat: "времена",
+        title: "Настоящее и прошедшее время",
+        summary: "Настоящее время одно для всего (и «сейчас», и «вообще»). Для прошлого чаще используют datid (конкретный момент) или førnutid (результат/опыт).",
+        examples: [
+          "Jeg læser nu. / Jeg læser dansk. — Я читаю сейчас / учу датский.",
+          "Jeg snakkede med ham i går. — Я говорил с ним вчера."
+        ],
+        tip: "В разговорной речи не переусложняй: сначала доводи до автоматизма -r в настоящем."
+      },
+      {
+        id: "pronunciation",
+        cat: "фонетика",
+        title: "Живая фонетика: d, g и редукция",
+        summary: "В быстрой речи конечные согласные и служебные слова часто смягчаются или проглатываются.",
+        examples: [
+          "jeg → звучит ближе к «я» / мягкий гласный",
+          "det gør ikke noget → слитно, без чётких пауз"
+        ],
+        tip: "Не пытайся произносить каждое слово как в словаре — для устной части важнее ритм и ударение."
+      }
+    ];
+
     const STORAGE_KEY = "dansk_lab_cards_v2";
+    const BACKUP_KEY = "dansk_lab_cards_autosave_v1";
+    const SLANG_STORAGE = "dansk_lab_slang_v1";
     const AI_KEY_STORAGE = "dansk_lab_gemini_key";
     const AI_MODEL_STORAGE = "dansk_lab_gemini_model";
     const AI_CACHE_STORAGE = "dansk_lab_ai_cache_v1";
     const THEME_KEY = "dansk_lab_theme";
-    const DEFAULT_MODEL = "gemini-flash-latest";
-    const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-pro-latest"];
+    const DEFAULT_MODEL = "gemini-flash-lite-latest";
 
     let cards = loadCards();
+    let slangItems = loadJson(SLANG_STORAGE, SLANG_SEED);
     let aiCache = loadJson(AI_CACHE_STORAGE, {});
+    let apiCallsCount = 0;
+    let cacheHitsCount = 0;
+
     let activeTag = "все";
+    let vocabQuery = "";
     let currentCardId = null;
     let showAnswer = false;
     let aiExplanation = "";
+    let aiSourceBadge = "";
     let writeIndex = 0;
     let writeFeedback = null;
     let writeAiText = "";
+    let activeRuleCat = "все";
+    let ruleQuery = "";
 
     function loadJson(key, fallback) {
       try {
@@ -479,7 +620,12 @@
       return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_CARDS];
     }
 
-    function saveCards() { localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); }
+    function saveCards() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+      localStorage.setItem(BACKUP_KEY, JSON.stringify({ savedAt: Date.now(), cards }));
+    }
+
+    function saveSlang() { localStorage.setItem(SLANG_STORAGE, JSON.stringify(slangItems)); }
     function saveAiCache() { localStorage.setItem(AI_CACHE_STORAGE, JSON.stringify(aiCache)); }
 
     function ordnetUrl(text) {
@@ -531,10 +677,17 @@
 
     // Настройки AI
     const settingsModal = document.getElementById("settingsModal");
+    function updateAiStatsBox() {
+      const cachedCount = Object.keys(aiCache).length;
+      document.getElementById("aiStatsBox").textContent =
+        `Сессия: запросов API — ${apiCallsCount}, попаданий в кэш — ${cacheHitsCount} · Всего в кэше: ${cachedCount}`;
+    }
+
     document.getElementById("settingsBtn").addEventListener("click", () => {
       document.getElementById("apiKeyInput").value = localStorage.getItem(AI_KEY_STORAGE) || "";
       document.getElementById("modelSelect").value = localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_MODEL;
       document.getElementById("modelsStatus").textContent = "";
+      updateAiStatsBox();
       settingsModal.classList.add("open");
     });
     document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
@@ -550,6 +703,7 @@
     document.getElementById("clearCacheBtn").addEventListener("click", () => {
       aiCache = {};
       saveAiCache();
+      updateAiStatsBox();
       document.getElementById("modelsStatus").textContent = "Кэш ответов ИИ очищен.";
     });
 
@@ -569,8 +723,8 @@
         const dl = document.getElementById("modelsList");
         dl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
         const preferred =
-          names.find(n => n === "gemini-flash-latest") ||
           names.find(n => n === "gemini-flash-lite-latest") ||
+          names.find(n => n === "gemini-flash-latest") ||
           names.find(n => n.includes("flash")) ||
           names[0] || DEFAULT_MODEL;
         document.getElementById("modelSelect").value = preferred;
@@ -581,32 +735,38 @@
     });
 
     async function callGemini(prompt, opts = {}) {
+      if (opts.cacheKey && aiCache[opts.cacheKey]) {
+        cacheHitsCount++;
+        return { text: aiCache[opts.cacheKey], fromCache: true };
+      }
+
       const key = localStorage.getItem(AI_KEY_STORAGE) || "";
       if (!key) {
         settingsModal.classList.add("open");
-        throw new Error("Сначала добавь Gemini API-ключ в настройках (⚙️).");
-      }
-
-      if (opts.cacheKey && aiCache[opts.cacheKey]) {
-        return aiCache[opts.cacheKey];
+        throw new Error("API-ключ не задан — можно пользоваться оффлайн-разделами «Сленг» и «Правила» или добавить ключ в ⚙️.");
       }
 
       const primary = (localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_MODEL).replace(/^models\//, "");
-      const modelQueue = [...new Set([primary, ...FALLBACK_MODELS])];
+      const modelQueue = [...new Set([primary, "gemini-flash-lite-latest", "gemini-flash-latest"])];
       let lastError = "Неизвестная ошибка API";
 
       for (const model of modelQueue) {
         for (let attempt = 0; attempt < 2; attempt++) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 12000);
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
           const body = { contents: [{ parts: [{ text: prompt }] }] };
           if (opts.json) body.generationConfig = { responseMimeType: "application/json" };
 
           try {
+            apiCallsCount++;
             const res = await fetch(url, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(body)
+              body: JSON.stringify(body),
+              signal: controller.signal
             });
+            clearTimeout(timer);
 
             if (res.ok) {
               const data = await res.json();
@@ -615,21 +775,22 @@
                 aiCache[opts.cacheKey] = text;
                 saveAiCache();
               }
-              return text;
+              return { text, fromCache: false };
             }
 
             const errText = await res.text();
             lastError = `(${model}) ${res.status}: ${errText.slice(0, 140)}`;
 
             if (res.status === 503 || res.status === 429) {
-              await sleep(attempt === 0 ? 1500 : 3000);
+              await sleep(attempt === 0 ? 700 : 1400);
               continue;
             }
             if (res.status === 404 || res.status === 400) break;
             throw new Error(lastError);
           } catch (e) {
-            lastError = e.message;
-            if (attempt === 0) await sleep(1200);
+            clearTimeout(timer);
+            lastError = e.name === "AbortError" ? `(${model}) таймаут 12с` : e.message;
+            if (attempt === 0) await sleep(600);
           }
         }
       }
@@ -637,20 +798,23 @@
     }
 
     // Вкладки
-    document.querySelectorAll("nav.tabs button").forEach(btn => {
+    document.querySelectorAll("#mainTabs button").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll("#mainTabs button").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
         if (btn.dataset.tab === "study") renderStudy();
         if (btn.dataset.tab === "write") renderWrite();
         if (btn.dataset.tab === "vocab") renderVocab();
+        if (btn.dataset.tab === "slang") renderSlang();
+        if (btn.dataset.tab === "rules") renderRules();
       });
     });
 
     function getFilteredCards() {
       if (activeTag === "все") return cards;
+      if (activeTag === "слабые") return cards.filter(c => (c.score || 0) <= 1);
       return cards.filter(c => (c.tag || "разговор") === activeTag);
     }
 
@@ -665,7 +829,7 @@
 
     function renderTagFilters() {
       const bar = document.getElementById("tagFilters");
-      const tags = ["все", ...new Set(cards.map(c => c.tag || "разговор"))];
+      const tags = ["все", "слабые", ...new Set(cards.map(c => c.tag || "разговор"))];
       bar.innerHTML = tags.map(t =>
         `<button class="chip ${t === activeTag ? "active" : ""}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
       ).join("");
@@ -675,6 +839,7 @@
           currentCardId = null;
           showAnswer = false;
           aiExplanation = "";
+          aiSourceBadge = "";
           renderStudy();
         };
       });
@@ -697,9 +862,10 @@
 
       el.innerHTML = `
         <div class="meta-row">
-          <div style="display:flex; gap:6px; align-items:center;">
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <span class="badge">${escapeHtml(c.tag || "разговор")}</span>
             <span class="badge badge-muted">Уровень: ${c.score || 0}</span>
+            ${aiSourceBadge ? `<span class="badge badge-ai">${escapeHtml(aiSourceBadge)}</span>` : ""}
           </div>
           <a class="link-btn" href="${ordnetUrl(c.da)}" target="_blank" rel="noopener">↗ Ordnet</a>
         </div>
@@ -734,13 +900,16 @@
         btn.disabled = true;
         btn.textContent = "⏳ Думаю...";
         try {
-          aiExplanation = await callGemini(
+          const res = await callGemini(
             `Объясни коротко и по-русски датское слово/фразу "${c.da}" (перевод: "${c.ru}"). ` +
             `Напиши: 1) как реально используется в разговорной речи, 2) короткий пример с переводом, 3) на что обратить внимание в произношении. Без воды.`,
             { cacheKey: `explain:${c.da.toLowerCase()}` }
           );
+          aiExplanation = res.text;
+          aiSourceBadge = res.fromCache ? "из кэша" : "API";
         } catch (err) {
           aiExplanation = err.message;
+          aiSourceBadge = "оффлайн";
         }
         renderStudy();
       };
@@ -757,6 +926,7 @@
           currentCardId = next ? next.id : c.id;
           showAnswer = false;
           aiExplanation = "";
+          aiSourceBadge = "";
           renderStudy();
         };
       });
@@ -771,6 +941,7 @@
       }
       if (writeIndex >= cards.length) writeIndex = 0;
       const c = cards[writeIndex];
+      const firstHint = c.da.slice(0, Math.min(3, c.da.length));
       el.innerHTML = `
         <div class="meta-row">
           <span class="badge">${escapeHtml(c.tag || "разговор")}</span>
@@ -784,6 +955,7 @@
             <button type="button" data-insert="writeInput" data-char="æ">æ</button>
             <button type="button" data-insert="writeInput" data-char="ø">ø</button>
             <button type="button" data-insert="writeInput" data-char="å">å</button>
+            <button type="button" id="hintWriteBtn">💡 Подсказка</button>
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -796,6 +968,11 @@
       `;
 
       bindDkInserts();
+
+      document.getElementById("hintWriteBtn").onclick = () => {
+        writeFeedback = { ok: true, msg: `Начинается на «${firstHint}…» · длина ${c.da.length} симв.` };
+        renderWrite();
+      };
 
       document.getElementById("checkWriteBtn").onclick = () => {
         const val = document.getElementById("writeInput").value.trim();
@@ -817,11 +994,12 @@
         e.target.disabled = true;
         e.target.textContent = "⏳ Проверяю...";
         try {
-          writeAiText = await callGemini(
+          const res = await callGemini(
             `Я учу датский. Задание: перевести "${c.ru}". ` +
             `Мой ответ: "${val}". Эталон: "${c.da}". ` +
             `Коротко по-русски разбери, есть ли ошибка, и можно ли сказать естественнее в разговорной речи.`
           );
+          writeAiText = res.text;
         } catch (err) {
           writeAiText = err.message;
         }
@@ -839,21 +1017,28 @@
     // Вкладка: СЛОВАРЬ
     function renderVocab() {
       document.getElementById("vocabCount").textContent = cards.length;
+      const q = vocabQuery.trim().toLowerCase();
+      const filtered = q
+        ? cards.filter(c => `${c.da} ${c.ru} ${c.forms || ""} ${c.tag || ""}`.toLowerCase().includes(q))
+        : cards;
+
       const list = document.getElementById("vocabList");
-      list.innerHTML = cards.map(c => `
-        <div class="list-item">
-          <div>
-            <strong>${escapeHtml(c.da)}</strong> — ${escapeHtml(c.ru)}
-            <div style="font-size:0.82rem; color:var(--muted);">
-              ${escapeHtml(c.forms || "")} ${c.tag ? "· #" + escapeHtml(c.tag) : ""} · lvl ${c.score || 0}
+      list.innerHTML = filtered.length
+        ? filtered.map(c => `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(c.da)}</strong> — ${escapeHtml(c.ru)}
+              <div style="font-size:0.82rem; color:var(--muted);">
+                ${escapeHtml(c.forms || "")} ${c.tag ? "· #" + escapeHtml(c.tag) : ""} · lvl ${c.score || 0}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <a class="link-btn" style="padding:4px 8px;" href="${ordnetUrl(c.da)}" target="_blank" rel="noopener">↗</a>
+              <button style="padding:4px 8px;" data-del="${escapeHtml(c.id)}" title="Удалить">🗑</button>
             </div>
           </div>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            <a class="link-btn" style="padding:4px 8px;" href="${ordnetUrl(c.da)}" target="_blank" rel="noopener">↗</a>
-            <button style="padding:4px 8px;" data-del="${escapeHtml(c.id)}" title="Удалить">🗑</button>
-          </div>
-        </div>
-      `).join("");
+        `).join("")
+        : `<p style="color:var(--muted); font-size:0.9rem;">Ничего не найдено.</p>`;
 
       list.querySelectorAll("[data-del]").forEach(btn => {
         btn.onclick = () => {
@@ -863,6 +1048,24 @@
         };
       });
     }
+
+    document.getElementById("vocabSearch").addEventListener("input", (e) => {
+      vocabQuery = e.target.value;
+      renderVocab();
+    });
+
+    document.getElementById("restoreBackupBtn").addEventListener("click", () => {
+      const backup = loadJson(BACKUP_KEY, null);
+      const status = document.getElementById("addStatus");
+      if (!backup || !Array.isArray(backup.cards) || !backup.cards.length) {
+        status.innerHTML = `<div class="status info">Сохранённого авто-бэкапа пока нет.</div>`;
+        return;
+      }
+      cards = backup.cards;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+      renderVocab();
+      status.innerHTML = `<div class="status ok">Восстановлено карточек из авто-бэкапа: ${cards.length}</div>`;
+    });
 
     document.getElementById("inDa").addEventListener("input", (e) => {
       document.getElementById("formOrdnetLink").href = ordnetUrl(e.target.value);
@@ -895,14 +1098,15 @@
       }
       e.target.disabled = true;
       e.target.textContent = "⏳ Заполняю...";
-      status.innerHTML = `<div class="status info">Запрашиваю Gemini (если будет 503 — сам попробую резервную модель)...</div>`;
+      status.innerHTML = `<div class="status info">Запрашиваю Gemini (проверяю кэш и резервные модели)...</div>`;
       try {
-        const text = await callGemini(
-          `Ты словарь датского языка (в стиле Ordnet/DDO). Для слова или фразы "${word}" верни СТРОГО JSON без markdown:\n` +
+        const res = await callGemini(
+          `Ты словарь датского языка (в стиле Ordnet/DDO). Для слова или фразы "${word}" верни СТРОГО JSON без markdown:
+` +
           `{"da":"датский вариант с en/et если существительное","ru":"краткий русский перевод","forms":"формы: en/et, мн.ч. или формы глагола","example":"короткий живой пример на датском","sound":"краткая пометка как звучит в быстрой речи","tag":"разговор|работа|экзамен|база"}`,
           { json: true, cacheKey: `fill:${word.toLowerCase()}` }
         );
-        const jsonStr = text.replace(/```json|```/g, "").trim();
+        const jsonStr = res.text.replace(/```json|```/g, "").trim();
         const obj = JSON.parse(jsonStr);
         if (obj.da) document.getElementById("inDa").value = obj.da;
         if (obj.ru) document.getElementById("inRu").value = obj.ru;
@@ -911,7 +1115,7 @@
         if (obj.sound) document.getElementById("inSound").value = obj.sound;
         if (obj.tag) document.getElementById("inTag").value = obj.tag;
         document.getElementById("formOrdnetLink").href = ordnetUrl(obj.da || word);
-        status.innerHTML = `<div class="status ok">Заполнено! Проверь и нажми «Добавить в словарь».</div>`;
+        status.innerHTML = `<div class="status ok">Заполнено (${res.fromCache ? "из кэша" : "API"})! Проверь и нажми «Добавить в словарь».</div>`;
       } catch (err) {
         status.innerHTML = `<div class="status err">${escapeHtml(err.message)}</div>`;
       } finally {
@@ -979,9 +1183,144 @@
       e.target.value = "";
     });
 
+    // Вкладка: СЛЕНГ
+    function renderSlang() {
+      const list = document.getElementById("slangList");
+      if (!list) return;
+      list.innerHTML = slangItems.map((item, idx) => `
+        <div class="list-item">
+          <div style="min-width:0;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <strong>${escapeHtml(item.da)}</strong>
+              <span class="badge badge-muted">${escapeHtml(item.tag || "сленг")}</span>
+            </div>
+            <div style="margin-top:2px;">${escapeHtml(item.ru)}</div>
+            <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+              ${escapeHtml(item.ctx || "")}${item.sound ? " · На слух: " + escapeHtml(item.sound) : ""}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button style="padding:4px 8px;" data-slang-speak="${idx}" title="Озвучить">🔊</button>
+            <button class="btn-ai" style="padding:4px 8px;" data-slang-add="${idx}">+ Словарь</button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-slang-speak]").forEach(btn => {
+        btn.onclick = () => speak(slangItems[Number(btn.dataset.slangSpeak)].da, 0.95);
+      });
+
+      list.querySelectorAll("[data-slang-add]").forEach(btn => {
+        btn.onclick = () => {
+          const item = slangItems[Number(btn.dataset.slangAdd)];
+          const exists = cards.some(c => c.da.toLowerCase() === item.da.toLowerCase());
+          if (exists) {
+            document.getElementById("slangStatus").innerHTML = `<div class="status info">Уже есть в словаре.</div>`;
+            return;
+          }
+          cards.unshift({
+            id: String(Date.now() + Math.random()),
+            da: item.da,
+            ru: item.ru,
+            tag: item.tag || "разговор",
+            forms: "сленг / разговорное",
+            example: item.ctx || "",
+            sound: item.sound || "",
+            score: 0
+          });
+          saveCards();
+          renderVocab();
+          document.getElementById("slangStatus").innerHTML = `<div class="status ok">Добавлено в словарь: ${escapeHtml(item.da)}</div>`;
+        };
+      });
+    }
+
+    document.getElementById("genSlangBtn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      const scene = document.getElementById("slangScene").value;
+      const status = document.getElementById("slangStatus");
+      const existing = slangItems.slice(0, 12).map(x => x.da).join(", ");
+
+      btn.disabled = true;
+      btn.textContent = "⏳ Ищу...";
+      status.innerHTML = `<div class="status info">Подбираю живые выражения (${escapeHtml(scene)})...</div>`;
+
+      try {
+        const res = await callGemini(
+          `Дай 4 реальных датских сленговых или разговорных выражения для контекста "${scene}", ` +
+          `которых нет в списке: [${existing}]. Верни СТРОГО JSON-массив без markdown:
+` +
+          `[{"da":"...","ru":"...","ctx":"когда уместно сказать","sound":"как редуцируется на слух","tag":"разговор|работа"}]`,
+          { json: true, cacheKey: `slang:${scene}:${slangItems.length}` }
+        );
+        const parsed = JSON.parse(res.text.replace(/```json|```/g, "").trim());
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error("Пустой список от ИИ");
+
+        const fresh = parsed.filter(x => x && x.da && x.ru);
+        slangItems = [...fresh, ...slangItems].slice(0, 40);
+        saveSlang();
+        renderSlang();
+        status.innerHTML = `<div class="status ok">Добавлено новых выражений: ${fresh.length} (${res.fromCache ? "из кэша" : "API"})</div>`;
+      } catch (err) {
+        status.innerHTML = `<div class="status err">${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Новая порция";
+      }
+    });
+
+    // Вкладка: ПРАВИЛА
+    function renderRules() {
+      const filtersEl = document.getElementById("rulesFilters");
+      const listEl = document.getElementById("rulesList");
+      if (!filtersEl || !listEl) return;
+
+      const cats = ["все", ...new Set(GRAMMAR_RULES.map(r => r.cat))];
+      filtersEl.innerHTML = cats.map(c =>
+        `<button class="chip ${c === activeRuleCat ? "active" : ""}" data-rcat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+      ).join("");
+
+      filtersEl.querySelectorAll("[data-rcat]").forEach(btn => {
+        btn.onclick = () => {
+          activeRuleCat = btn.dataset.rcat;
+          renderRules();
+        };
+      });
+
+      const q = ruleQuery.trim().toLowerCase();
+      const filtered = GRAMMAR_RULES.filter(r => {
+        const okCat = activeRuleCat === "все" || r.cat === activeRuleCat;
+        const hay = `${r.title} ${r.summary} ${r.tip} ${r.examples.join(" ")}`.toLowerCase();
+        return okCat && (!q || hay.includes(q));
+      });
+
+      listEl.innerHTML = filtered.length
+        ? filtered.map(r => `
+          <div class="list-item" style="display:block;">
+            <div class="meta-row" style="margin-bottom:6px;">
+              <strong>${escapeHtml(r.title)}</strong>
+              <span class="badge badge-muted">${escapeHtml(r.cat)}</span>
+            </div>
+            <p style="font-size:0.92rem; margin-bottom:8px;">${escapeHtml(r.summary)}</p>
+            ${r.examples.map(ex => `<div class="example" style="margin-top:6px;">${escapeHtml(ex)}</div>`).join("")}
+            <div style="font-size:0.83rem; color:var(--muted); margin-top:8px;">
+              <strong>На практике:</strong> ${escapeHtml(r.tip)}
+            </div>
+          </div>
+        `).join("")
+        : `<p style="color:var(--muted); font-size:0.9rem;">Ничего не найдено.</p>`;
+    }
+
+    document.getElementById("rulesSearch").addEventListener("input", (e) => {
+      ruleQuery = e.target.value;
+      renderRules();
+    });
+
     // Старт
     renderStudy();
     renderVocab();
+    renderSlang();
+    renderRules();
   </script>
 </body>
 </html>
