@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dansk Lab — тренажёр датского</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #eef1f5;
+      --text: #1a1f2c;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #c8102e;
+      --accent-hover: #a50d26;
+      --accent-soft: #fdecef;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --ai: #4f46e5;
+      --ai-soft: #eef2ff;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f131a;
+      --surface: #171d27;
+      --surface-alt: #202836;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2a3444;
+      --accent: #e11d48;
+      --accent-hover: #f43f5e;
+      --accent-soft: #3a1620;
+      --ok: #4ade80;
+      --ok-soft: #143222;
+      --warn: #fbbf24;
+      --warn-soft: #382a10;
+      --ai: #818cf8;
+      --ai-soft: #1e1b4b;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flag {
+      width: 28px;
+      height: 20px;
+      border-radius: 4px;
+      background: #c8102e;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .flag::before, .flag::after {
+      content: "";
+      position: absolute;
+      background: #fff;
+    }
+    .flag::before { left: 8px; top: 0; width: 4px; height: 100%; }
+    .flag::after { top: 8px; left: 0; height: 4px; width: 100%; }
+
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand small { display: block; color: var(--muted); font-size: 0.78rem; }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      transition: 0.15s ease;
+    }
+    button:hover { background: var(--surface-alt); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ai {
+      background: var(--ai-soft);
+      color: var(--ai);
+      border-color: color-mix(in srgb, var(--ai) 35%, transparent);
+      font-weight: 600;
+    }
+    .btn-ai:hover { background: color-mix(in srgb, var(--ai) 18%, transparent); }
+
+    .btn-icon {
+      padding: 8px 10px;
+      font-size: 1rem;
+    }
+
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    nav.tabs button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 9px;
+    }
+    nav.tabs button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-muted {
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    .word-main {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .word-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .audio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .answer-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .translation {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .example {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+
+    .ai-box {
+      margin-top: 12px;
+      background: var(--ai-soft);
+      border: 1px solid color-mix(in srgb, var(--ai) 25%, transparent);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+
+    .rating-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .rate-bad { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+    .rate-mid { background: var(--warn-soft); color: var(--warn); border-color: transparent; font-weight: 600; }
+    .rate-good { background: var(--ok-soft); color: var(--ok); border-color: transparent; font-weight: 600; }
+
+    .dk-keys {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .dk-keys button {
+      font-weight: 700;
+      min-width: 40px;
+      padding: 6px 10px;
+    }
+
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      font: inherit;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .list-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+
+    .status {
+      font-size: 0.88rem;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+    .status.ok { background: var(--ok-soft); color: var(--ok); }
+    .status.err { background: var(--accent-soft); color: var(--accent); }
+    .status.info { background: var(--surface-alt); color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: var(--shadow);
+    }
+
+    .link-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .link-btn:hover { background: var(--surface-alt); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="flag" aria-hidden="true"></div>
+        <div>
+          <h1>Dansk Lab</h1>
+          <small>Тренажёр датского · Ordnet + Gemini AI</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" id="themeBtn" title="Сменить тему">🌓</button>
+        <button class="btn-icon" id="settingsBtn" title="Настройки AI">⚙️</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="active" data-tab="study">Учить</button>
+      <button data-tab="write">Письмо</button>
+      <button data-tab="vocab">Словарь</button>
+    </nav>
+
+    <!-- ВКЛАДКА: УЧИТЬ -->
+    <section id="tab-study" class="panel active">
+      <div class="card" id="studyCard"></div>
+    </section>
+
+    <!-- ВКЛАДКА: ПИСЬМО -->
+    <section id="tab-write" class="panel">
+      <div class="card" id="writeCard"></div>
+    </section>
+
+    <!-- ВКЛАДКА: СЛОВАРЬ -->
+    <section id="tab-vocab" class="panel">
+      <div class="card">
+        <h2 style="font-size:1.05rem; margin-bottom:12px;">Добавить слово или фразу</h2>
+        <div class="field">
+          <label for="inDa">Датский (можно с артиклем en/et)</label>
+          <input type="text" id="inDa" placeholder="например: et hus или hvordan går det?" />
+          <div class="dk-keys">
+            <button type="button" data-insert="inDa" data-char="æ">æ</button>
+            <button type="button" data-insert="inDa" data-char="ø">ø</button>
+            <button type="button" data-insert="inDa" data-char="å">å</button>
+            <button type="button" class="btn-ai" id="aiFillBtn">✨ Заполнить с ИИ</button>
+            <a class="link-btn" id="formOrdnetLink" href="https://ordnet.dk/ddo" target="_blank" rel="noopener">↗ Ordnet</a>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="inRu">Перевод</label>
+            <input type="text" id="inRu" placeholder="дом / как дела?" />
+          </div>
+          <div class="field">
+            <label for="inTag">Тег / категория</label>
+            <input type="text" id="inTag" placeholder="разговор, работа, экзамен" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inForms">Род / формы (en/et, мн.ч., глагол)</label>
+          <input type="text" id="inForms" placeholder="et hus, huset, huse" />
+        </div>
+
+        <div class="field">
+          <label for="inExample">Пример в живой речи</label>
+          <input type="text" id="inExample" placeholder="Vi bor i et lille hus tæt på vandet." />
+        </div>
+
+        <div class="field">
+          <label for="inSound">Как звучит / пометка</label>
+          <input type="text" id="inSound" placeholder="d часто проглатывается" />
+        </div>
+
+        <button class="btn-primary" id="addBtn" style="width:100%;">Добавить в словарь</button>
+        <div id="addStatus"></div>
+      </div>
+
+      <div class="card">
+        <div class="meta-row">
+          <h2 style="font-size:1.05rem;">Мой словарь (<span id="vocabCount">0</span>)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="exportBtn">↓ Экспорт JSON</button>
+            <button id="importBtn">↑ Импорт</button>
+            <input type="file" id="importFile" accept=".json" style="display:none;" />
+          </div>
+        </div>
+        <div id="vocabList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- МОДАЛКА НАСТРОЕК AI -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="meta-row">
+        <h2 style="font-size:1.1rem;">Настройки Gemini AI</h2>
+        <button id="closeSettingsBtn">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+        Ключ хранится только в твоём браузере (<code>localStorage</code>) и никуда не отправляется, кроме официального Gemini API.
+      </p>
+      <div class="field">
+        <label for="apiKeyInput">Gemini API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." />
+      </div>
+      <div class="field">
+        <label for="modelSelect">Модель</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (быстрая, бесплатный тир)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px;">
+        <a class="link-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">↗ Получить ключ</a>
+        <button class="btn-primary" id="saveSettingsBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CARDS = [
+      {
+        id: "1",
+        da: "Hvordan går det?",
+        ru: "Как дела?",
+        forms: "разговорная фраза",
+        example: "Hej! Hvordan går det med dig i dag?",
+        sound: "«d» в går и dig звучит очень мягко или почти не слышно",
+        tag: "разговор",
+        score: 0
+      },
+      {
+        id: "2",
+        da: "Det gør ikke noget",
+        ru: "Ничего страшного / неважно",
+        forms: "разговорная фраза",
+        example: "Undskyld jeg er sen! — Det gør ikke noget.",
+        sound: "произносится слитно, ближе к «де гё ик ноэд»",
+        tag: "разговор",
+        score: 0
+      },
+      {
+        id: "3",
+        da: "et hus",
+        ru: "дом",
+        forms: "et hus, huset, huse",
+        example: "Vi bor i et lille hus.",
+        sound: "долгий «u», чёткое «s»",
+        tag: "база",
+        score: 0
+      },
+      {
+        id: "4",
+        da: "en arbejdsplads",
+        ru: "рабочее место",
+        forms: "en arbejdsplads, arbejdspladsen, arbejdspladser",
+        example: "Det er en rigtig god arbejdsplads.",
+        sound: "ударение на первый слог, «d» в конце не звучит",
+        tag: "работа",
+        score: 0
+      },
+      {
+        id: "5",
+        da: "Jeg forstår ikke",
+        ru: "Я не понимаю",
+        forms: "forstå, forstår, forstod, forstået",
+        example: "Kan du sige det langsommere? Jeg forstår ikke.",
+        sound: "конечная «g» в jeg часто превращается в мягкое «я»",
+        tag: "разговор",
+        score: 0
+      },
+      {
+        id: "6",
+        da: "en aftale",
+        ru: "договорённость / встреча",
+        forms: "en aftale, aftalen, aftaler",
+        example: "Vi har en aftale på fredag.",
+        sound: "ударение на «af»",
+        tag: "экзамен",
+        score: 0
+      },
+      {
+        id: "7",
+        da: "selvfølgelig",
+        ru: "конечно / разумеется",
+        forms: "наречие",
+        example: "Kan du hjælpe mig? — Ja, selvfølgelig!",
+        sound: "в быстрой речи звучит короче: «сефёли»",
+        tag: "разговор",
+        score: 0
+      },
+      {
+        id: "8",
+        da: "et spørgsmål",
+        ru: "вопрос",
+        forms: "et spørgsmål, spørgsmålet, spørgsmål",
+        example: "Må jeg stille et spørgsmål?",
+        sound: "«g» мягкая, ударение на первый слог",
+        tag: "экзамен",
+        score: 0
+      }
+    ];
+
+    const STORAGE_KEY = "dansk_lab_cards_v2";
+    const AI_KEY_STORAGE = "dansk_lab_gemini_key";
+    const AI_MODEL_STORAGE = "dansk_lab_gemini_model";
+    const THEME_KEY = "dansk_lab_theme";
+
+    let cards = loadCards();
+    let currentIndex = 0;
+    let showAnswer = false;
+    let aiExplanation = "";
+    let writeIndex = 0;
+    let writeFeedback = null;
+    let writeAiText = "";
+
+    function loadCards() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_CARDS];
+    }
+
+    function saveCards() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    }
+
+    function ordnetUrl(text) {
+      const clean = (text || "").replace(/^(en|et)\s+/i, "").trim();
+      return "https://ordnet.dk/ddo/ordbog?query=" + encodeURIComponent(clean || "");
+    }
+
+    function speak(text, rate = 1) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "da-DK";
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Тема
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem(THEME_KEY, "light");
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem(THEME_KEY, "dark");
+      }
+    });
+
+    // Настройки AI
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      document.getElementById("apiKeyInput").value = localStorage.getItem(AI_KEY_STORAGE) || "";
+      document.getElementById("modelSelect").value = localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash";
+      settingsModal.classList.add("open");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.classList.remove("open");
+    });
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      localStorage.setItem(AI_KEY_STORAGE, document.getElementById("apiKeyInput").value.trim());
+      localStorage.setItem(AI_MODEL_STORAGE, document.getElementById("modelSelect").value);
+      settingsModal.classList.remove("open");
+    });
+
+    async function callGemini(prompt) {
+      const key = localStorage.getItem(AI_KEY_STORAGE) || "";
+      const model = localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash";
+      if (!key) {
+        settingsModal.classList.add("open");
+        throw new Error("Сначала добавь Gemini API-ключ в настройках (⚙️).");
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error("Ошибка Gemini API: " + res.status + " " + errText.slice(0, 140));
+      }
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
+
+    // Вкладки
+    document.querySelectorAll("nav.tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "study") renderStudy();
+        if (btn.dataset.tab === "write") renderWrite();
+        if (btn.dataset.tab === "vocab") renderVocab();
+      });
+    });
+
+    // Вкладка: УЧИТЬ
+    function renderStudy() {
+      const el = document.getElementById("studyCard");
+      if (!cards.length) {
+        el.innerHTML = `<p>Словарь пуст. Добавь первую карточку во вкладке «Словарь».</p>`;
+        return;
+      }
+      if (currentIndex >= cards.length) currentIndex = 0;
+      const c = cards[currentIndex];
+      el.innerHTML = `
+        <div class="meta-row">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="badge">${escapeHtml(c.tag || "общее")}</span>
+            <span class="badge badge-muted">${currentIndex + 1} / ${cards.length}</span>
+          </div>
+          <a class="link-btn" href="${ordnetUrl(c.da)}" target="_blank" rel="noopener">↗ Ordnet</a>
+        </div>
+        <div class="word-main">${escapeHtml(c.da)}</div>
+        ${c.forms ? `<div class="word-sub">${escapeHtml(c.forms)}</div>` : ""}
+        <div class="audio-row">
+          <button id="speakNorm">🔊 Озвучить</button>
+          <button id="speakSlow">🐢 Медленно</button>
+          <button class="btn-ai" id="explainAiBtn">✨ Объяснить проще</button>
+        </div>
+        ${!showAnswer
+          ? `<button class="btn-primary" id="showAnsBtn" style="width:100%;">Показать перевод</button>`
+          : `
+            <div class="answer-box">
+              <div class="translation">${escapeHtml(c.ru)}</div>
+              ${c.example ? `<div class="example"><strong>Пример:</strong> ${escapeHtml(c.example)}</div>` : ""}
+              ${c.sound ? `<div class="word-sub" style="margin-top:8px; margin-bottom:0;"><strong>На слух:</strong> ${escapeHtml(c.sound)}</div>` : ""}
+              <div class="rating-row">
+                <button class="rate-bad" data-rate="-1">Не знал</button>
+                <button class="rate-mid" data-rate="0">Сомневался</button>
+                <button class="rate-good" data-rate="1">Знал</button>
+              </div>
+            </div>
+          `}
+        ${aiExplanation ? `<div class="ai-box">${escapeHtml(aiExplanation)}</div>` : ""}
+      `;
+
+      document.getElementById("speakNorm").onclick = () => speak(c.da, 1);
+      document.getElementById("speakSlow").onclick = () => speak(c.da, 0.72);
+      document.getElementById("explainAiBtn").onclick = async (e) => {
+        const btn = e.target;
+        btn.disabled = true;
+        btn.textContent = "⏳ Думаю...";
+        try {
+          aiExplanation = await callGemini(
+            `Объясни коротко и по-русски датское слово/фразу "${c.da}" (перевод: "${c.ru}"). ` +
+            `Напиши: 1) как реально используется в разговорной речи, 2) короткий пример с переводом, 3) на что обратить внимание в произношении. Без воды.`
+          );
+          renderStudy();
+        } catch (err) {
+          aiExplanation = err.message;
+          renderStudy();
+        }
+      };
+
+      const showBtn = document.getElementById("showAnsBtn");
+      if (showBtn) showBtn.onclick = () => { showAnswer = true; renderStudy(); };
+
+      el.querySelectorAll("[data-rate]").forEach(b => {
+        b.onclick = () => {
+          const delta = Number(b.dataset.rate);
+          c.score = Math.max(0, (c.score || 0) + delta);
+          saveCards();
+          currentIndex = (currentIndex + 1) % cards.length;
+          showAnswer = false;
+          aiExplanation = "";
+          renderStudy();
+        };
+      });
+    }
+
+    // Вкладка: ПИСЬМО
+    function renderWrite() {
+      const el = document.getElementById("writeCard");
+      if (!cards.length) {
+        el.innerHTML = `<p>Словарь пуст. Добавь карточки во вкладке «Словарь».</p>`;
+        return;
+      }
+      if (writeIndex >= cards.length) writeIndex = 0;
+      const c = cards[writeIndex];
+      el.innerHTML = `
+        <div class="meta-row">
+          <span class="badge">${escapeHtml(c.tag || "общее")}</span>
+          <a class="link-btn" href="${ordnetUrl(c.da)}" target="_blank" rel="noopener">↗ Ordnet</a>
+        </div>
+        <div class="word-sub" style="margin-bottom:4px;">Напиши по-датски:</div>
+        <div class="word-main">${escapeHtml(c.ru)}</div>
+        <div class="field" style="margin-top:12px;">
+          <input type="text" id="writeInput" placeholder="Введи ответ..." autocomplete="off" />
+          <div class="dk-keys">
+            <button type="button" data-insert="writeInput" data-char="æ">æ</button>
+            <button type="button" data-insert="writeInput" data-char="ø">ø</button>
+            <button type="button" data-insert="writeInput" data-char="å">å</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary" id="checkWriteBtn">Проверить</button>
+          <button class="btn-ai" id="aiWriteBtn">✨ Разбор ответа ИИ</button>
+          <button id="nextWriteBtn">Дальше →</button>
+        </div>
+        ${writeFeedback ? `<div class="status ${writeFeedback.ok ? "ok" : "err"}">${escapeHtml(writeFeedback.msg)}</div>` : ""}
+        ${writeAiText ? `<div class="ai-box">${escapeHtml(writeAiText)}</div>` : ""}
+      `;
+
+      bindDkInserts();
+
+      document.getElementById("checkWriteBtn").onclick = () => {
+        const val = document.getElementById("writeInput").value.trim();
+        const norm = (s) => s.toLowerCase().replace(/[.,!?]/g, "").replace(/\s+/g, " ").trim();
+        if (norm(val) === norm(c.da)) {
+          writeFeedback = { ok: true, msg: "Точно! " + c.da };
+          speak(c.da, 1);
+        } else {
+          writeFeedback = { ok: false, msg: `Почти. Эталон: ${c.da}` };
+        }
+        renderWrite();
+      };
+
+      document.getElementById("aiWriteBtn").onclick = async (e) => {
+        const val = document.getElementById("writeInput").value.trim() || "(пусто)";
+        e.target.disabled = true;
+        e.target.textContent = "⏳ Проверяю...";
+        try {
+          writeAiText = await callGemini(
+            `Я учу датский. Задание: перевести "${c.ru}". ` +
+            `Мой ответ: "${val}". Эталон: "${c.da}". ` +
+            `Коротко по-русски разбери, есть ли ошибка, и можно ли сказать естественнее в разговорной речи.`
+          );
+        } catch (err) {
+          writeAiText = err.message;
+        }
+        renderWrite();
+      };
+
+      document.getElementById("nextWriteBtn").onclick = () => {
+        writeIndex = (writeIndex + 1) % cards.length;
+        writeFeedback = null;
+        writeAiText = "";
+        renderWrite();
+      };
+    }
+
+    // Вкладка: СЛОВАРЬ
+    function renderVocab() {
+      document.getElementById("vocabCount").textContent = cards.length;
+      const list = document.getElementById("vocabList");
+      list.innerHTML = cards.map(c => `
+        <div class="list-item">
+          <div>
+            <strong>${escapeHtml(c.da)}</strong> — ${escapeHtml(c.ru)}
+            <div style="font-size:0.82rem; color:var(--muted);">
+              ${escapeHtml(c.forms || "")} ${c.tag ? "· #" + escapeHtml(c.tag) : ""}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <a class="link-btn" style="padding:4px 8px;" href="${ordnetUrl(c.da)}" target="_blank" rel="noopener">↗</a>
+            <button style="padding:4px 8px;" data-del="${escapeHtml(c.id)}" title="Удалить">🗑</button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = () => {
+          cards = cards.filter(c => c.id !== btn.dataset.del);
+          saveCards();
+          renderVocab();
+        };
+      });
+    }
+
+    // Обновление ссылки Ordnet в форме
+    document.getElementById("inDa").addEventListener("input", (e) => {
+      document.getElementById("formOrdnetLink").href = ordnetUrl(e.target.value);
+    });
+
+    // Кнопки вставки æ ø å
+    function bindDkInserts() {
+      document.querySelectorAll("[data-insert]").forEach(btn => {
+        btn.onclick = () => {
+          const input = document.getElementById(btn.dataset.insert);
+          if (!input) return;
+          const start = input.selectionStart ?? input.value.length;
+          const end = input.selectionEnd ?? input.value.length;
+          const ch = btn.dataset.char;
+          input.value = input.value.slice(0, start) + ch + input.value.slice(end);
+          input.focus();
+          input.setSelectionRange(start + ch.length, start + ch.length);
+          input.dispatchEvent(new Event("input"));
+        };
+      });
+    }
+    bindDkInserts();
+
+    // Автозаполнение с ИИ
+    document.getElementById("aiFillBtn").addEventListener("click", async (e) => {
+      const word = document.getElementById("inDa").value.trim();
+      const status = document.getElementById("addStatus");
+      if (!word) {
+        status.innerHTML = `<div class="status err">Сначала введи датское или русское слово в поле выше.</div>`;
+        return;
+      }
+      e.target.disabled = true;
+      e.target.textContent = "⏳ Заполняю...";
+      status.innerHTML = "";
+      try {
+        const text = await callGemini(
+          `Ты словарь датского языка (в стиле Ordnet/DDO). Для слова или фразы "${word}" верни СТРОГО JSON без markdown-блоков:\n` +
+          `{"da":"датский вариант с en/et если существительное","ru":"краткий русский перевод","forms":"формы: en/et, мн.ч. или формы глагола","example":"короткий живой пример на датском","sound":"краткая пометка как звучит в быстрой речи","tag":"разговор|работа|экзамен|база"}`
+        );
+        const jsonStr = text.replace(/```json|```/g, "").trim();
+        const obj = JSON.parse(jsonStr);
+        if (obj.da) document.getElementById("inDa").value = obj.da;
+        if (obj.ru) document.getElementById("inRu").value = obj.ru;
+        if (obj.forms) document.getElementById("inForms").value = obj.forms;
+        if (obj.example) document.getElementById("inExample").value = obj.example;
+        if (obj.sound) document.getElementById("inSound").value = obj.sound;
+        if (obj.tag) document.getElementById("inTag").value = obj.tag;
+        document.getElementById("formOrdnetLink").href = ordnetUrl(obj.da || word);
+        status.innerHTML = `<div class="status ok">Заполнено! Проверь и нажми «Добавить в словарь».</div>`;
+      } catch (err) {
+        status.innerHTML = `<div class="status err">${escapeHtml(err.message)}</div>`;
+      } finally {
+        e.target.disabled = false;
+        e.target.textContent = "✨ Заполнить с ИИ";
+      }
+    });
+
+    // Добавить слово
+    document.getElementById("addBtn").addEventListener("click", () => {
+      const da = document.getElementById("inDa").value.trim();
+      const ru = document.getElementById("inRu").value.trim();
+      const status = document.getElementById("addStatus");
+      if (!da || !ru) {
+        status.innerHTML = `<div class="status err">Нужно заполнить хотя бы «Датский» и «Перевод».</div>`;
+        return;
+      }
+      cards.unshift({
+        id: String(Date.now()),
+        da,
+        ru,
+        tag: document.getElementById("inTag").value.trim() || "разговор",
+        forms: document.getElementById("inForms").value.trim(),
+        example: document.getElementById("inExample").value.trim(),
+        sound: document.getElementById("inSound").value.trim(),
+        score: 0
+      });
+      saveCards();
+      ["inDa", "inRu", "inTag", "inForms", "inExample", "inSound"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      status.innerHTML = `<div class="status ok">Добавлено в словарь!</div>`;
+      renderVocab();
+    });
+
+    // Экспорт / Импорт JSON
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(cards, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dansk-lab-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data)) throw new Error("Неверный формат файла");
+        cards = data;
+        saveCards();
+        renderVocab();
+        document.getElementById("addStatus").innerHTML = `<div class="status ok">Импортировано карточек: ${cards.length}</div>`;
+      } catch (err) {
+        document.getElementById("addStatus").innerHTML = `<div class="status err">Ошибка импорта: ${escapeHtml(err.message)}</div>`;
+      }
+      e.target.value = "";
+    });
+
+    // Старт
+    renderStudy();
+    renderVocab();
+  </script>
+</body>
+</html>
