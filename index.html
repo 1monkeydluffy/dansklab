@@ -248,4 +248,976 @@
       width: 100%;
       font: inherit;
       padding: 10px 12px;
-      border: 1
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    textarea { resize: vertical; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) {
+      .row-2 { grid-template-columns: 1fr; }
+      nav.tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .list-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+
+    .status { font-size: 0.88rem; margin-top: 8px; padding: 8px 12px; border-radius: 10px; }
+    .status.ok { background: var(--ok-soft); color: var(--ok); }
+    .status.err { background: var(--accent-soft); color: var(--accent); }
+    .status.info { background: var(--surface-alt); color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow);
+    }
+
+    .link-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .link-btn:hover { background: var(--surface-alt); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 8px;
+      padding-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="flag" aria-hidden="true"></div>
+        <div>
+          <h1>Dansk Lab</h1>
+          <small>Тренажёр датского · Ordnet + оффлайн-ядро + Gemini AI</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" id="themeBtn" title="Сменить тему">🌓</button>
+        <button class="btn-icon" id="settingsBtn" title="Настройки AI">⚙️</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="mainTabs">
+      <button class="active" data-tab="study">Учить</button>
+      <button data-tab="write">Письмо</button>
+      <button data-tab="vocab">Словарь</button>
+      <button data-tab="slang">Сленг</button>
+      <button data-tab="rules">Правила</button>
+    </nav>
+
+    <!-- ВКЛАДКА: УЧИТЬ -->
+    <section id="tab-study" class="panel active">
+      <div class="filter-bar" id="tagFilters"></div>
+      <div class="card" id="studyCard"></div>
+    </section>
+
+    <!-- ВКЛАДКА: ПИСЬМО -->
+    <section id="tab-write" class="panel">
+      <div class="card" id="writeCard"></div>
+    </section>
+
+    <!-- ВКЛАДКА: СЛОВАРЬ -->
+    <section id="tab-vocab" class="panel">
+      <div class="card">
+        <h2 style="font-size:1.05rem; margin-bottom:12px;">Добавить слово, фразу или список</h2>
+        <div class="field">
+          <label for="inDa">Датский (списком через запятую / с новой строки или «слово - перевод»)</label>
+          <textarea id="inDa" rows="2" placeholder="например: hus, bil - машина, lærer - учитель"></textarea>
+          <div class="dk-keys">
+            <button type="button" data-insert="inDa" data-char="æ">æ</button>
+            <button type="button" data-insert="inDa" data-char="ø">ø</button>
+            <button type="button" data-insert="inDa" data-char="å">å</button>
+            <button type="button" class="btn-ai" id="aiFillBtn">✨ Заполнить с ИИ</button>
+            <a class="link-btn" id="formOrdnetLink" href="https://ordnet.dk/ddo" target="_blank" rel="noopener">↗ Ordnet</a>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="inRu">Перевод (для одного слова без тире)</label>
+            <input type="text" id="inRu" placeholder="дом / как дела?" />
+          </div>
+          <div class="field">
+            <label for="inTag">Тег / категория</label>
+            <input type="text" id="inTag" placeholder="разговор, работа, экзамен" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inForms">Род / формы (en/et, мн.ч., глагол)</label>
+          <input type="text" id="inForms" placeholder="et hus, huset, huse" />
+        </div>
+
+        <div class="field">
+          <label for="inExample">Пример в живой речи</label>
+          <input type="text" id="inExample" placeholder="Vi bor i et lille hus tæt på vandet." />
+        </div>
+
+        <div class="field">
+          <label for="inSound">Как звучит / пометка</label>
+          <input type="text" id="inSound" placeholder="d часто проглатывается" />
+        </div>
+
+        <button class="btn-primary" id="addBtn" style="width:100%;">Добавить в словарь</button>
+        <div id="addStatus"></div>
+      </div>
+
+      <div class="card">
+        <div class="meta-row">
+          <h2 style="font-size:1.05rem;">Мой словарь (<span id="vocabCount">0</span>)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="exportBtn">↓ Экспорт JSON</button>
+            <button id="importBtn">↑ Импорт</button>
+            <button id="restoreBackupBtn" title="Восстановить из авто-бэкапа">↩ Бэкап</button>
+            <input type="file" id="importFile" accept=".json" style="display:none;" />
+          </div>
+        </div>
+        <div class="field">
+          <input type="text" id="vocabSearch" placeholder="Поиск по словарю (датский, русский, тег)..." />
+        </div>
+        <div id="vocabList"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА: СЛЕНГ -->
+    <section id="tab-slang" class="panel">
+      <div class="card">
+        <div class="meta-row">
+          <div>
+            <h2 style="font-size:1.05rem;">Живой датский и сленг</h2>
+            <small style="color:var(--muted);">То, что обычно всплывает в речи и чатах · оффлайн-база + кэш ИИ</small>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <select id="slangScene" style="width:auto; padding:7px 10px;">
+              <option value="разговор в быту">Быт и друзья</option>
+              <option value="работа и пауза на кофе">Работа / коллег-чат</option>
+              <option value="улица и молодёжь">Улица / молодёжь</option>
+              <option value="ирония и реакция">Реакции и ирония</option>
+            </select>
+            <button class="btn-ai" id="genSlangBtn">✨ Новая порция</button>
+          </div>
+        </div>
+        <div id="slangStatus"></div>
+        <div id="slangList"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА: ПРАВИЛА -->
+    <section id="tab-rules" class="panel">
+      <div class="card">
+        <div class="meta-row">
+          <div>
+            <h2 style="font-size:1.05rem;">Основные правила датского</h2>
+            <small style="color:var(--muted);">Короткая шпаргалка · работает оффлайн</small>
+          </div>
+          <input type="text" id="rulesSearch" placeholder="Поиск по правилам..." style="max-width:240px; padding:7px 10px;" />
+        </div>
+        <div class="filter-bar" id="rulesFilters"></div>
+        <div id="rulesList"></div>
+      </div>
+    </section>
+
+    <footer>Dansk Lab v3.4 · Оффлайн-ядро + кэш ИИ · Данные хранятся локально</footer>
+  </div>
+
+  <!-- МОДАЛКА НАСТРОЕК AI -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="meta-row">
+        <h2 style="font-size:1.1rem;">Настройки Gemini AI</h2>
+        <button id="closeSettingsBtn">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+        Ключ хранится только в твоём браузере (<code>localStorage</code>). При <code>503</code>/<code>429</code> или таймауте <code>12s</code> запрос переключается на <code>flash-lite</code>.
+      </p>
+      <div class="field">
+        <label for="apiKeyInput">Gemini API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." />
+      </div>
+      <div class="field">
+        <label for="voiceSelect">Голос озвучки (da-DK)</label>
+        <div style="display:flex; gap:6px;">
+          <select id="voiceSelect"></select>
+          <button type="button" id="testVoiceBtn" title="Проверить голос">▶ Тест</button>
+        </div>
+        <small id="voiceStatus" style="color:var(--muted); font-size:0.78rem;"></small>
+      </div>
+      <div class="field">
+        <label for="modelSelect">Основная модель</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="modelSelect" list="modelsList" placeholder="gemini-flash-lite-latest" />
+          <datalist id="modelsList">
+            <option value="gemini-flash-lite-latest"></option>
+            <option value="gemini-flash-latest"></option>
+            <option value="gemini-pro-latest"></option>
+          </datalist>
+          <button type="button" id="loadModelsBtn" title="Подгрузить доступные текстовые модели">↻</button>
+        </div>
+        <small id="modelsStatus" style="color:var(--muted); font-size:0.78rem;"></small>
+      </div>
+      <div class="status info" id="aiStatsBox" style="margin-bottom:12px;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px;">
+        <a class="link-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">↗ Получить ключ</a>
+        <div style="display:flex; gap:6px;">
+          <button id="clearCacheBtn" title="Очистить кэш ответов ИИ">🧹 Кэш</button>
+          <button class="btn-primary" id="saveSettingsBtn">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CARDS = [
+      { id: "1", da: "Hvordan går det?", ru: "Как дела?", forms: "разговорная фраза", example: "Hej! Hvordan går det med dig i dag?", sound: "«d» в går и dig звучит очень мягко", tag: "разговор", score: 0 },
+      { id: "2", da: "Det gør ikke noget", ru: "Ничего страшного / неважно", forms: "разговорная фраза", example: "Undskyld jeg er sen! — Det gør ikke noget.", sound: "произносится слитно", tag: "разговор", score: 0 },
+      { id: "3", da: "et hus", ru: "дом", forms: "et hus, huset, huse", example: "Vi bor i et lille hus.", sound: "долгий «u», чёткое «s»", tag: "база", score: 0 },
+      { id: "4", da: "en arbejdsplads", ru: "рабочее место", forms: "en arbejdsplads, arbejdspladsen, arbejdspladser", example: "Det er en rigtig god arbejdsplads.", sound: "ударение на первый слог", tag: "работа", score: 0 },
+      { id: "5", da: "Jeg forstår ikke", ru: "Я не понимаю", forms: "forstå, forstår, forstod, forstået", example: "Kan du sige det langsommere? Jeg forstår ikke.", sound: "конечная «g» мягкая", tag: "разговор", score: 0 },
+      { id: "6", da: "en aftale", ru: "договорённость / встреча", forms: "en aftale, aftalen, aftaler", example: "Vi har en aftale på fredag.", sound: "ударение на «af»", tag: "экзамен", score: 0 },
+      { id: "7", da: "selvfølgelig", ru: "конечно / разумеется", forms: "наречие", example: "Kan du hjælpe mig? — Ja, selvfølgelig!", sound: "в быстрой речи звучит короче", tag: "разговор", score: 0 },
+      { id: "8", da: "et spørgsmål", ru: "вопрос", forms: "et spørgsmål, spørgsmålet, spørgsmål", example: "Må jeg stille et spørgsmål?", sound: "«g» мягкая", tag: "экзамен", score: 0 }
+    ];
+
+    const SLANG_SEED = [
+      { da: "det spiller max", ru: "вообще огонь / супер работает", ctx: "одобрение идеи или плана", sound: "звучит бодро", tag: "разговор" },
+      { da: "ej, slap lige af", ru: "да ладно, выдохни / не кипятись", ctx: "смягчить спор или шутку", sound: "«ej» короткое", tag: "разговор" },
+      { da: "jeg er helt smadret", ru: "я в хлам уставший", ctx: "после смены или тренировки", sound: "ударение на «smad»", tag: "работа" },
+      { da: "det kører bare", ru: "всё идёт как по маслу", ctx: "когда дела сдвинулись", sound: "«bare» мягко", tag: "работа" },
+      { da: "nederen", ru: "отстой / облом", ctx: "быстрая оценка ситуации", sound: "ударение на первый слог", tag: "разговор" }
+    ];
+
+    const GRAMMAR_RULES = [
+      { id: "1-substantiver", num: 1, cat: "1. Substantiver", title: "Существительные (en / et, form, flertal)", summary: "Около 75% слов — общий род (en), остальные — средний (et). Определённый артикль ставится в конец.", examples: ["en arbejdsplads → arbejdspladsen → arbejdspladser", "et hus → huset → huse"], tip: "Учи новое слово с артиклем." },
+      { id: "3-verber", num: 3, cat: "3. Verber", title: "Глаголы (nutid, datid, førnutid)", summary: "Nutid (-r) не меняется по лицам. Datid — прошлое, førnutid (har/er + participium) — результат.", examples: ["Jeg arbejder i dag. — Jeg arbejdede i går."], tip: "Проговаривай связки с маркерами времени." },
+      { id: "7-konjunktioner", num: 7, cat: "7. Konjunktioner", title: "Союзы (for vs fordi)", summary: "Сочинительные (men, og, eller, for) не меняют порядок слов; подчинительные (fordi, at, som) открывают придаточное.", examples: ["Jeg kommer ikke, for jeg er træt.", "Jeg kommer ikke, fordi jeg er træt."], tip: "Классика для письма и устного экзамена." },
+      { id: "8-ordstilling", num: 8, cat: "8. Ordstilling", title: "Синтаксис и порядок слов (V2)", summary: "В главном предложении спрягаемый глагол строго на 2-м месте.", examples: ["I dag skal jeg til lægen."], tip: "Проверяй каждое предложение по правилу V2." }
+    ];
+
+    const STORAGE_KEY = "dansk_lab_cards_v2";
+    const BACKUP_KEY = "dansk_lab_cards_autosave_v1";
+    const SLANG_STORAGE = "dansk_lab_slang_v1";
+    const RULE_NOTES_STORAGE = "dansk_lab_rule_notes_v1";
+    const AI_KEY_STORAGE = "dansk_lab_gemini_key";
+    const AI_MODEL_STORAGE = "dansk_lab_gemini_model";
+    const AI_CACHE_STORAGE = "dansk_lab_ai_cache_v1";
+    const THEME_KEY = "dansk_lab_theme";
+    const VOICE_KEY = "dansk_lab_da_voice";
+    const DEFAULT_MODEL = "gemini-flash-lite-latest";
+
+    let cards = loadCards();
+    let slangItems = loadJson(SLANG_STORAGE, SLANG_SEED);
+    let ruleNotes = loadJson(RULE_NOTES_STORAGE, {});
+    let aiCache = loadJson(AI_CACHE_STORAGE, {});
+    let apiCallsCount = 0;
+    let cacheHitsCount = 0;
+
+    let activeTag = "все";
+    let vocabQuery = "";
+    let currentCardId = null;
+    let showAnswer = false;
+    let aiExplanation = "";
+    let aiSourceBadge = "";
+    let writeIndex = 0;
+    let writeFeedback = null;
+    let writeAiText = "";
+    let activeRuleCat = "все";
+    let ruleQuery = "";
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function loadCards() {
+      const parsed = loadJson(STORAGE_KEY, null);
+      return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_CARDS];
+    }
+
+    function saveCards() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+      localStorage.setItem(BACKUP_KEY, JSON.stringify({ savedAt: Date.now(), cards }));
+    }
+
+    function saveSlang() { localStorage.setItem(SLANG_STORAGE, JSON.stringify(slangItems)); }
+    function saveAiCache() { localStorage.setItem(AI_CACHE_STORAGE, JSON.stringify(aiCache)); }
+    function saveRuleNotes() { localStorage.setItem(RULE_NOTES_STORAGE, JSON.stringify(ruleNotes)); }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function ordnetUrl(text) {
+      const clean = (text || "").replace(/^(en|et)\s+/i, "").trim();
+      return "https://ordnet.dk/ddo/ordbog?query=" + encodeURIComponent(clean || "");
+    }
+
+    function getDanishVoices() {
+      if (!("speechSynthesis" in window)) return [];
+      const all = window.speechSynthesis.getVoices() || [];
+      const da = all.filter(v => v.lang && v.lang.toLowerCase().startsWith("da"));
+      return da.length ? da : all;
+    }
+
+    function pickDanishVoice() {
+      const voices = getDanishVoices();
+      if (!voices.length) return null;
+      const saved = localStorage.getItem(VOICE_KEY) || "";
+      if (saved) {
+        const match = voices.find(v => v.voiceURI === saved || v.name === saved);
+        if (match) return match;
+      }
+      return voices.find(v => /da-DK/i.test(v.lang)) || voices[0];
+    }
+
+    function populateVoiceSelect() {
+      const sel = document.getElementById("voiceSelect");
+      const status = document.getElementById("voiceStatus");
+      if (!sel) return;
+      const voices = getDanishVoices();
+      const chosen = pickDanishVoice();
+      if (!voices.length) {
+        sel.innerHTML = `<option value="">Системные голоса не найдены</option>`;
+        if (status) status.textContent = "Браузер не вернул голоса speechSynthesis.";
+        return;
+      }
+      sel.innerHTML = voices.map(v =>
+        `<option value="${escapeHtml(v.voiceURI || v.name)}">${escapeHtml(`${v.name} (${v.lang || "?"})`)}</option>`
+      ).join("");
+      if (chosen) sel.value = chosen.voiceURI || chosen.name;
+      if (status) status.textContent = `Найдено голосов: ${voices.length}`;
+    }
+
+    function speak(text, rate = 1) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "da-DK";
+      u.rate = rate;
+      const v = pickDanishVoice();
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => populateVoiceSelect();
+    }
+
+    // Тема
+    if (localStorage.getItem(THEME_KEY) === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      localStorage.setItem(THEME_KEY, isDark ? "light" : "dark");
+    });
+
+    // Настройки AI
+    const settingsModal = document.getElementById("settingsModal");
+    function updateAiStatsBox() {
+      document.getElementById("aiStatsBox").textContent =
+        `Сессия: запросов API — ${apiCallsCount}, попаданий в кэш — ${cacheHitsCount} · Всего в кэше: ${Object.keys(aiCache).length}`;
+    }
+
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      document.getElementById("apiKeyInput").value = localStorage.getItem(AI_KEY_STORAGE) || "";
+      document.getElementById("modelSelect").value = localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_MODEL;
+      document.getElementById("modelsStatus").textContent = "";
+      populateVoiceSelect();
+      updateAiStatsBox();
+      settingsModal.classList.add("open");
+    });
+    document.getElementById("testVoiceBtn").addEventListener("click", () => {
+      const selVal = document.getElementById("voiceSelect").value;
+      if (selVal) localStorage.setItem(VOICE_KEY, selVal);
+      speak("Hej! Hvordan går det? Det spiller max.", 0.95);
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      localStorage.setItem(AI_KEY_STORAGE, document.getElementById("apiKeyInput").value.trim());
+      const modelVal = document.getElementById("modelSelect").value.trim().replace(/^models\//, "") || DEFAULT_MODEL;
+      localStorage.setItem(AI_MODEL_STORAGE, modelVal);
+      const voiceVal = document.getElementById("voiceSelect").value;
+      if (voiceVal) localStorage.setItem(VOICE_KEY, voiceVal);
+      settingsModal.classList.remove("open");
+    });
+    document.getElementById("clearCacheBtn").addEventListener("click", () => {
+      aiCache = {};
+      saveAiCache();
+      updateAiStatsBox();
+      document.getElementById("modelsStatus").textContent = "Кэш ответов ИИ очищен.";
+    });
+
+    // Gemini запрос с кэшем и fallback
+    async function callGemini(prompt, cacheKey = "") {
+      const key = (localStorage.getItem(AI_KEY_STORAGE) || "").trim();
+      if (!key) throw new Error("Не указан Gemini API Key (открой ⚙️).");
+
+      if (cacheKey && aiCache[cacheKey]) {
+        cacheHitsCount++;
+        return { text: aiCache[cacheKey], fromCache: true };
+      }
+
+      const primaryModel = (localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_MODEL).replace(/^models\//, "");
+      const models = primaryModel === DEFAULT_MODEL ? [primaryModel] : [primaryModel, DEFAULT_MODEL];
+
+      let lastErr = null;
+      for (const model of models) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        try {
+          apiCallsCount++;
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            }
+          );
+          clearTimeout(timer);
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
+          }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "";
+          if (!text) throw new Error("Пустой ответ модели.");
+          if (cacheKey) {
+            aiCache[cacheKey] = text;
+            saveAiCache();
+          }
+          return { text, fromCache: false };
+        } catch (e) {
+          clearTimeout(timer);
+          lastErr = e;
+        }
+      }
+      throw lastErr || new Error("Ошибка запроса к Gemini.");
+    }
+
+    // Вкладки
+    document.querySelectorAll("#mainTabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mainTabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Вставка датских букв
+    document.querySelectorAll("[data-insert]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.dataset.insert);
+        if (!el) return;
+        const start = el.selectionStart ?? el.value.length;
+        const end = el.selectionEnd ?? el.value.length;
+        el.value = el.value.slice(0, start) + btn.dataset.char + el.value.slice(end);
+        el.focus();
+        el.setSelectionRange(start + 1, start + 1);
+      });
+    });
+
+    document.getElementById("inDa").addEventListener("input", (e) => {
+      const first = e.target.value.split(/[,;\n]/)[0].split(/[-—:]/)[0];
+      document.getElementById("formOrdnetLink").href = ordnetUrl(first);
+    });
+
+    // Парсер массового ввода слов
+    function parseBulkEntries(rawText, defaultRu, defaultTag, defaultForms, defaultExample, defaultSound) {
+      const chunks = String(rawText || "")
+        .split(/[,;\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const singleItem = chunks.length === 1;
+
+      return chunks.map((chunk, idx) => {
+        const sepMatch = chunk.match(/\s*(?:[-—:]|=>|=)\s*/);
+        let da = chunk;
+        let ru = "";
+
+        if (sepMatch) {
+          const i = sepMatch.index;
+          da = chunk.slice(0, i).trim();
+          ru = chunk.slice(i + sepMatch[0].length).trim();
+        }
+
+        return {
+          id: `${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          da,
+          ru: ru || (singleItem ? defaultRu : ""),
+          forms: singleItem ? defaultForms : "",
+          example: singleItem ? defaultExample : "",
+          sound: singleItem ? defaultSound : "",
+          tag: defaultTag || "разговор",
+          score: 0
+        };
+      }).filter(item => item.da.length > 0);
+    }
+
+    document.getElementById("addBtn").addEventListener("click", () => {
+      const inDa = document.getElementById("inDa");
+      const inRu = document.getElementById("inRu");
+      const inTag = document.getElementById("inTag");
+      const inForms = document.getElementById("inForms");
+      const inExample = document.getElementById("inExample");
+      const inSound = document.getElementById("inSound");
+      const statusEl = document.getElementById("addStatus");
+
+      const entries = parseBulkEntries(
+        inDa.value,
+        inRu.value.trim(),
+        inTag.value.trim(),
+        inForms.value.trim(),
+        inExample.value.trim(),
+        inSound.value.trim()
+      );
+
+      if (!entries.length) {
+        statusEl.innerHTML = `<div class="status err">Введи хотя бы одно слово или фразу.</div>`;
+        return;
+      }
+
+      let added = 0;
+      let skipped = 0;
+      for (const entry of entries) {
+        if (cards.some(c => c.da.toLowerCase() === entry.da.toLowerCase())) {
+          skipped++;
+          continue;
+        }
+        cards.unshift(entry);
+        added++;
+      }
+
+      saveCards();
+      renderAll();
+
+      inDa.value = "";
+      inRu.value = "";
+      inForms.value = "";
+      inExample.value = "";
+      inSound.value = "";
+
+      const msg = skipped
+        ? `Добавлено: ${added}, пропущено дублей: ${skipped}.`
+        : `Добавлено слов: ${added}.`;
+      statusEl.innerHTML = `<div class="status ok">${escapeHtml(msg)}</div>`;
+    });
+
+    // Автозаполнение с ИИ для одного слова
+    document.getElementById("aiFillBtn").addEventListener("click", async () => {
+      const raw = document.getElementById("inDa").value.trim();
+      const statusEl = document.getElementById("addStatus");
+      if (!raw || /[,;\n]/.test(raw)) {
+        statusEl.innerHTML = `<div class="status info">Для автозаполнения с ИИ оставь одно слово или фразу.</div>`;
+        return;
+      }
+      statusEl.innerHTML = `<div class="status info">Запрашиваю Gemini...</div>`;
+      try {
+        const prompt = `Дай краткую карточку для датского слова/фразы "${raw}" строго в формате JSON без markdown: {"da":"...","ru":"...","forms":"...","example":"...","sound":"...","tag":"..."}`;
+        const { text } = await callGemini(prompt, "fill:" + raw.toLowerCase());
+        const clean = text.replace(/^```json\s*|\s*```$/g, "").trim();
+        const obj = JSON.parse(clean);
+        if (obj.da) document.getElementById("inDa").value = obj.da;
+        if (obj.ru) document.getElementById("inRu").value = obj.ru;
+        if (obj.forms) document.getElementById("inForms").value = obj.forms;
+        if (obj.example) document.getElementById("inExample").value = obj.example;
+        if (obj.sound) document.getElementById("inSound").value = obj.sound;
+        if (obj.tag && !document.getElementById("inTag").value.trim()) document.getElementById("inTag").value = obj.tag;
+        statusEl.innerHTML = `<div class="status ok">Поля заполнены.</div>`;
+      } catch (e) {
+        statusEl.innerHTML = `<div class="status err">${escapeHtml(e.message)}</div>`;
+      }
+    });
+
+    // Экспорт / импорт / бэкап
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(cards, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dansk-lab-vocab.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data) && data.length) {
+          cards = data;
+          saveCards();
+          renderAll();
+        }
+      } catch {}
+      e.target.value = "";
+    });
+
+    document.getElementById("restoreBackupBtn").addEventListener("click", () => {
+      const backup = loadJson(BACKUP_KEY, null);
+      if (backup?.cards?.length) {
+        cards = backup.cards;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+        renderAll();
+      }
+    });
+
+    document.getElementById("vocabSearch").addEventListener("input", (e) => {
+      vocabQuery = e.target.value.trim().toLowerCase();
+      renderVocab();
+    });
+
+    function renderTagFilters() {
+      const tags = ["все", ...new Set(cards.map(c => c.tag || "разговор"))];
+      const bar = document.getElementById("tagFilters");
+      bar.innerHTML = tags.map(t =>
+        `<button class="chip ${t === activeTag ? "active" : ""}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+      ).join("");
+      bar.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => {
+          activeTag = b.dataset.tag;
+          currentCardId = null;
+          showAnswer = false;
+          aiExplanation = "";
+          renderTagFilters();
+          renderStudyCard();
+        });
+      });
+    }
+
+    function renderStudyCard() {
+      const pool = activeTag === "все" ? cards : cards.filter(c => (c.tag || "разговор") === activeTag);
+      const box = document.getElementById("studyCard");
+      if (!pool.length) {
+        box.innerHTML = `<p style="color:var(--muted);">В этом теге пока нет карточек.</p>`;
+        return;
+      }
+      const card = pool.find(c => c.id === currentCardId) || pool[0];
+      currentCardId = card.id;
+
+      box.innerHTML = `
+        <div class="meta-row">
+          <span class="badge">${escapeHtml(card.tag || "разговор")}</span>
+          <span class="badge badge-muted">счёт: ${card.score || 0}</span>
+        </div>
+        <div class="word-main">${escapeHtml(card.da)}</div>
+        <div class="word-sub">${escapeHtml(card.forms || "")}</div>
+        <div class="audio-row">
+          <button type="button" id="speakBtn">🔊 Озвучить</button>
+          <button type="button" id="speakSlowBtn">🐢 Медленно</button>
+          <button type="button" class="btn-ai" id="explainBtn">✨ Разбор ИИ</button>
+          <a class="link-btn" href="${escapeHtml(ordnetUrl(card.da))}" target="_blank" rel="noopener">↗ Ordnet</a>
+        </div>
+        ${aiExplanation ? `<div class="ai-box">${aiSourceBadge ? `<span class="badge badge-ai" style="margin-bottom:6px;">${escapeHtml(aiSourceBadge)}</span>\n` : ""}${escapeHtml(aiExplanation)}</div>` : ""}
+        ${showAnswer ? `
+          <div class="answer-box">
+            <div class="translation">${escapeHtml(card.ru || "перевод не указан")}</div>
+            ${card.example ? `<div class="example">${escapeHtml(card.example)}</div>` : ""}
+            ${card.sound ? `<div class="word-sub" style="margin-top:8px;">${escapeHtml(card.sound)}</div>` : ""}
+            <div class="rating-row">
+              <button class="rate-bad" data-rate="-1">Сложно</button>
+              <button class="rate-mid" data-rate="0">Средне</button>
+              <button class="rate-good" data-rate="1">Знаю</button>
+            </div>
+          </div>
+        ` : `<button class="btn-primary" id="showAnswerBtn">Показать ответ</button>`}
+      `;
+
+      document.getElementById("speakBtn")?.addEventListener("click", () => speak(card.da, 1));
+      document.getElementById("speakSlowBtn")?.addEventListener("click", () => speak(card.da, 0.75));
+      document.getElementById("showAnswerBtn")?.addEventListener("click", () => {
+        showAnswer = true;
+        renderStudyCard();
+      });
+      document.getElementById("explainBtn")?.addEventListener("click", async () => {
+        aiExplanation = "Загрузка разбора...";
+        aiSourceBadge = "";
+        renderStudyCard();
+        try {
+          const { text, fromCache } = await callGemini(
+            `Кратко разбери датское выражение "${card.da}" для русскоязычного ученика: грамматика, частые ошибки, 1 разговорный пример.`,
+            "explain:" + card.da.toLowerCase()
+          );
+          aiExplanation = text;
+          aiSourceBadge = fromCache ? "кэш" : "Gemini";
+        } catch (e) {
+          aiExplanation = "Ошибка: " + e.message;
+        }
+        renderStudyCard();
+      });
+      box.querySelectorAll("[data-rate]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          card.score = (card.score || 0) + Number(btn.dataset.rate);
+          saveCards();
+          const idx = pool.findIndex(c => c.id === card.id);
+          currentCardId = pool[(idx + 1) % pool.length].id;
+          showAnswer = false;
+          aiExplanation = "";
+          renderStudyCard();
+        });
+      });
+    }
+
+    function renderWriteCard() {
+      const box = document.getElementById("writeCard");
+      if (!cards.length) {
+        box.innerHTML = `<p style="color:var(--muted);">Добавь слова в словарь, чтобы тренировать письмо.</p>`;
+        return;
+      }
+      const card = cards[writeIndex % cards.length];
+      box.innerHTML = `
+        <div class="meta-row">
+          <span class="badge">Переведи на датский</span>
+          <span class="badge badge-muted">${(writeIndex % cards.length) + 1} / ${cards.length}</span>
+        </div>
+        <div class="word-main">${escapeHtml(card.ru || card.da)}</div>
+        <div class="field">
+          <input type="text" id="writeInput" placeholder="Введи вариант на датском..." />
+          <div class="dk-keys">
+            <button type="button" data-insert="writeInput" data-char="æ">æ</button>
+            <button type="button" data-insert="writeInput" data-char="ø">ø</button>
+            <button type="button" data-insert="writeInput" data-char="å">å</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary" id="checkWriteBtn">Проверить</button>
+          <button class="btn-ai" id="aiCheckWriteBtn">✨ Проверка ИИ</button>
+          <button id="nextWriteBtn">Дальше</button>
+        </div>
+        ${writeFeedback ? `<div class="status ${writeFeedback.ok ? "ok" : "err"}">${escapeHtml(writeFeedback.msg)}</div>` : ""}
+        ${writeAiText ? `<div class="ai-box">${escapeHtml(writeAiText)}</div>` : ""}
+      `;
+
+      box.querySelectorAll("[data-insert]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const el = document.getElementById("writeInput");
+          el.value += btn.dataset.char;
+          el.focus();
+        });
+      });
+
+      document.getElementById("checkWriteBtn").addEventListener("click", () => {
+        const val = document.getElementById("writeInput").value.trim().toLowerCase();
+        const target = card.da.trim().toLowerCase();
+        writeFeedback = val === target
+          ? { ok: true, msg: `Верно: ${card.da}` }
+          : { ok: false, msg: `Ожидалось: ${card.da}` };
+        renderWriteCard();
+      });
+
+      document.getElementById("aiCheckWriteBtn").addEventListener("click", async () => {
+        const val = document.getElementById("writeInput").value.trim();
+        if (!val) return;
+        writeAiText = "Проверяю...";
+        renderWriteCard();
+        try {
+          const { text } = await callGemini(
+            `Проверь перевод на датский. Оригинал: "${card.ru}", эталон: "${card.da}", ответ ученика: "${val}". Коротко укажи ошибки и лучший вариант.`
+          );
+          writeAiText = text;
+        } catch (e) {
+          writeAiText = "Ошибка: " + e.message;
+        }
+        renderWriteCard();
+      });
+
+      document.getElementById("nextWriteBtn").addEventListener("click", () => {
+        writeIndex++;
+        writeFeedback = null;
+        writeAiText = "";
+        renderWriteCard();
+      });
+    }
+
+    function renderVocab() {
+      const list = document.getElementById("vocabList");
+      const filtered = cards.filter(c => {
+        if (!vocabQuery) return true;
+        return `${c.da} ${c.ru} ${c.tag} ${c.forms}`.toLowerCase().includes(vocabQuery);
+      });
+      document.getElementById("vocabCount").textContent = filtered.length;
+
+      if (!filtered.length) {
+        list.innerHTML = `<p style="color:var(--muted);">Ничего не найдено.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => `
+        <div class="list-item">
+          <div>
+            <strong>${escapeHtml(c.da)}</strong>
+            <div style="color:var(--muted); font-size:0.9rem;">${escapeHtml(c.ru || "—")} · <span class="badge badge-muted">${escapeHtml(c.tag || "разговор")}</span></div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" data-speak="${escapeHtml(c.da)}">🔊</button>
+            <button type="button" data-del="${escapeHtml(c.id)}">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-speak]").forEach(b => b.addEventListener("click", () => speak(b.dataset.speak)));
+      list.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+        cards = cards.filter(c => c.id !== b.dataset.del);
+        saveCards();
+        renderAll();
+      }));
+    }
+
+    function renderSlang() {
+      const list = document.getElementById("slangList");
+      list.innerHTML = slangItems.map(s => `
+        <div class="list-item">
+          <div>
+            <strong>${escapeHtml(s.da)}</strong>
+            <div style="color:var(--muted); font-size:0.9rem;">${escapeHtml(s.ru)}</div>
+            ${s.ctx ? `<div style="color:var(--muted); font-size:0.8rem;">${escapeHtml(s.ctx)}</div>` : ""}
+          </div>
+          <button type="button" data-speak="${escapeHtml(s.da)}">🔊</button>
+        </div>
+      `).join("");
+      list.querySelectorAll("[data-speak]").forEach(b => b.addEventListener("click", () => speak(b.dataset.speak)));
+    }
+
+    document.getElementById("genSlangBtn").addEventListener("click", async () => {
+      const scene = document.getElementById("slangScene").value;
+      const statusEl = document.getElementById("slangStatus");
+      statusEl.innerHTML = `<div class="status info">Генерирую фразы...</div>`;
+      try {
+        const { text } = await callGemini(
+          `Дай 4 живых датских разговорных выражения/сленг для темы "${scene}" строго в JSON-массиве без markdown: [{"da":"...","ru":"...","ctx":"..."}]`,
+          "slang:" + scene
+        );
+        const clean = text.replace(/^```json\s*|\s*```$/g, "").trim();
+        const items = JSON.parse(clean);
+        if (Array.isArray(items) && items.length) {
+          slangItems = [...items, ...slangItems].slice(0, 30);
+          saveSlang();
+          renderSlang();
+          statusEl.innerHTML = `<div class="status ok">Добавлено фраз: ${items.length}.</div>`;
+        }
+      } catch (e) {
+        statusEl.innerHTML = `<div class="status err">${escapeHtml(e.message)}</div>`;
+      }
+    });
+
+    function renderRules() {
+      const cats = ["все", ...new Set(GRAMMAR_RULES.map(r => r.cat))];
+      const filters = document.getElementById("rulesFilters");
+      filters.innerHTML = cats.map(c =>
+        `<button class="chip ${c === activeRuleCat ? "active" : ""}" data-rcat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+      ).join("");
+      filters.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        activeRuleCat = b.dataset.rcat;
+        renderRules();
+      }));
+
+      const items = GRAMMAR_RULES.filter(r => {
+        const catOk = activeRuleCat === "все" || r.cat === activeRuleCat;
+        const qOk = !ruleQuery || `${r.title} ${r.summary} ${r.cat}`.toLowerCase().includes(ruleQuery);
+        return catOk && qOk;
+      });
+
+      const list = document.getElementById("rulesList");
+      list.innerHTML = items.map(r => {
+        const note = ruleNotes[r.id] || "";
+        return `
+          <div class="list-item" style="display:block;">
+            <span class="badge">${escapeHtml(r.cat)}</span>
+            <h3 style="font-size:1rem; margin:6px 0 4px;">${escapeHtml(r.title)}</h3>
+            <p style="color:var(--muted); font-size:0.9rem;">${escapeHtml(r.summary)}</p>
+            ${(r.examples || []).map(ex => `<div class="example">${escapeHtml(ex)}</div>`).join("")}
+            <div class="rule-note">
+              <div class="rule-note-meta"><span>Моя заметка</span><span>сохраняется локально</span></div>
+              <textarea data-note="${escapeHtml(r.id)}" placeholder="Запиши исключение или пример с урока...">${escapeHtml(note)}</textarea>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-note]").forEach(ta => {
+        ta.addEventListener("input", () => {
+          ruleNotes[ta.dataset.note] = ta.value;
+          saveRuleNotes();
+        });
+      });
+    }
+
+    document.getElementById("rulesSearch").addEventListener("input", (e) => {
+      ruleQuery = e.target.value.trim().toLowerCase();
+      renderRules();
+    });
+
+    function renderAll() {
+      renderTagFilters();
+      renderStudyCard();
+      renderWriteCard();
+      renderVocab();
+      renderSlang();
+      renderRules();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
